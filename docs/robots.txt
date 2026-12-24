@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://parksuwan1234.github.io/saipyo/sitemap.xml

@@ -1,0 +1,8 @@
+node_modules/
+.env*
+.private-cache/
+*.tmp
+.DS_Store
+*.log
+*.pem
+

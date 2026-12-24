@@ -1,0 +1,19 @@
+{
+  "name": "saipyo",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "refresh": "node lib/update.mjs",
+    "build": "node lib/build.mjs",
+    "check": "node --test tests/*.test.mjs",
+    "preview": "node lib/preview.mjs"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "qrcode-generator": "1.4.4"
+  }
+}
