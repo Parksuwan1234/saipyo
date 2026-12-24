@@ -5,3 +5,5 @@ for(const el of document.querySelectorAll('dialog'))el.addEventListener('click',
  let b=el.getBoundingClientRect()
  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)el.close()
 })
+
+for(const b of document.querySelectorAll('[data-info]'))b.onclick=()=>document.getElementById('about').showModal()

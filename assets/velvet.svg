@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 432" width="600" height="432" preserveAspectRatio="none">
+ <defs>
+  <pattern id="half" width="5.4" height="5.4" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+    <circle cx="2" cy="2" r=".95" fill="#011d21" opacity=".41"/>
+  </pattern>
+  <pattern id="bulbs" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="8.5" cy="8.5" r="2.6" fill="#fae6a8"/></pattern>
+  <g id="wing" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-2-3H201Q170 42 127 64Q65 100 25 102Q57 134 29 169Q41 214 16 262L-2 274Z" fill="#942d20" stroke="#231e18" stroke-width="2.8"/>
+    <path d="M4 0H170Q144 50 58 76Q37 84 4 88Z" fill="#d95235"/>
+    <path d="M2 1H119Q68 57-2 65" fill="#9d2b1d"/>
+    <path d="M-1 42Q50 33 75-4H-2" fill="#e87d4c"/>
+    <path d="M1 70Q65 61 124 3M40 88Q107 76 149 30" fill="none" stroke="#321f1e" stroke-width="2.6"/>
+    <path d="M5 98Q104 85 154 33" stroke="#efaf63" stroke-width="3.3" fill="none"/>
+    <path d="M18 107Q44 142 23 165L23 143Q24 125 15 120Q28 194 9 240L-4 246V104Z" fill="#ca452e"/>
+    <path d="M11 127Q22 192 2 221" stroke="#80281d" stroke-width="5" fill="none"/>
+    <path d="M-1 92L25 95L22 108H-1" fill="#ecb858" stroke="#4a2c1d" stroke-width="2"/>
+    <path d="M20 105Q32 118 54 116" stroke="#f8ca73" stroke-width="2.7" fill="none"/>
+    <path d="M54 111L62 116L55 122L48 117Z" stroke="#302118" fill="#ce9351"/>
+    <path d="M55 120L48 141Q55 144 63 141L58 120" fill="#e9b550"/>
+    <path d="M10 281v105" stroke-width="1.7" stroke="#f7dc9a"/>
+    <path d="M17 297v75" stroke-width="1" stroke="#d7bb80"/>
+    <path d="M10 276L7 271L10 264L13 271Z" fill="#ffd67a"/>
+  </g>
+  <path id="spark" d="M0-13Q1-1 9 0Q1 1 0 13Q-1 1-9 0Q-1-1 0-13Z"/>
+ </defs>
+ <rect width="600" height="432" fill="#123e37"/>
+ <path d="M-20 423L141 42H464L620 423L308 350Z" fill="#204e43"/>
+ <path d="M-20 423L200 40H400L620 423L308 350Z" fill="#29574b"/>
+ <rect width="600" height="432" fill="url(#half)"/>
+ <path d="M0 170Q300 127 600 170V432H0Z" fill="#102f2b" opacity=".62"/>
+ <path d="M12 168Q300 126 588 168" fill="none" stroke="#feebbf" stroke-width="1.4" opacity=".7"/>
+ <path d="M-2 155Q300 122 602 155V171Q300 138-2 171Z" fill="url(#bulbs)"/>
+ <g fill="#f5cd6d"><use href="#spark" transform="translate(125,98)"/><use href="#spark" transform="translate(458,74) scale(.72)"/>
+ <use href="#spark" transform="translate(143,77) scale(.48)"/><use href="#spark" transform="translate(482,92)"/>
+ <circle cx="447" cy="99" r="1.7"/><circle cx="150" cy="112" r="2"/></g>
+ <use href="#wing"/><use href="#wing" transform="translate(600) scale(-1 1)"/>
+</svg>

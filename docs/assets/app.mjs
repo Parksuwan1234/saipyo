@@ -1,3 +1,7 @@
+import {daily,game,koreanDay,riddle,puzzleId} from './riddle.mjs'
+import {theatre,readShelf,setAside,bookmark} from './theatre.mjs'
+import {pairId} from './pair.mjs'
+import {heading,instant,hall,readSeat,lab,shelfTag} from './cinema.mjs'
 import {booth,calendar,startAt,slotKo} from './pair.mjs'
 import {esc,ext,ref,stamp,ico,ticketInner,pairTitles} from './common.mjs'
 const $=id=>document.getElementById(id)
@@ -43,12 +47,21 @@ function saveHash(s,replace=false){
 }
 function route(scroll=true){
  const [action,u,v,ask,when,edition,night]=location.hash.slice(1).split('/')
+ $('quiz').hidden=true
+ if(action==='quiz'&&ask===data.week&&entry(u)&&entry(v)){
+   const puzzle=riddle(model,p,u,v)
+   if(puzzle){
+     gameRow=puzzle;guesses=[];hint=false;mode='quiz';draw=null;reserved=''
+     selected=[puzzle.a,puzzle.b]
+     drawGame(scroll);return
+   }
+ }
  const ids=[u,v]
  const allowed=['pick','show','join'].includes(action)&&entry(u)&&(entry(v)||v==='_')
  selected=allowed?ids:defaults.slice()
  if(!allowed && location.hash)notify('편성표에서 두 편을 다시 골라 주세요.')
  seen=new Set();mode='pick'
- reserved=''
+ reserved='';slot=startAt()
  if(action==='show'&&allowed&&entry(v)){
    if(entry(night))reserved=night
    if(when&&/^\d{4}-\d\d-\d\dT[012]\d%3A[0-5]\d$/.test(when)){
@@ -71,12 +84,13 @@ function route(scroll=true){
 function showChoices(scroll=true,join=false){
  mode='pick'
  document.title=title
- $('screening').hidden=true;$('chooseView').hidden=false
+ $('quiz').hidden=true;$('screening').hidden=true;$('chooseView').hidden=false
  $('choices').innerHTML=ticketInner(...selected.map(entry))
- $('print').innerHTML=(entry(selected[1])?'사이표 뽑기':'두 번째 영화 고르기')+' '+ico('right',21)
+ $('print').innerHTML=(entry(selected[1])?'표와 근거 보기':'두 번째 영화 고르기')+' '+ico('right',16)
  $('inlineSource').innerHTML=stamp(data,true)
- $('h').innerHTML=join?'첫 자리가 찼어요.<br><em>내 영화</em>를 더해요.':'한 편씩 고르면,<br><em>우리 영화</em>가 돼요.'
+ $('h').innerHTML=join?'첫 자리가 찼어요.<br><em>내 영화</em>를 더해요.':heading
  $('invite').hidden=join
+ refresh()
  if(scroll)window.scrollTo(0,0)
 }
 function showFilms(i){
@@ -107,7 +121,7 @@ function refPair(edge,i,route){
  const keys=route[i]===edge.a?[edge.a,edge.b]:[edge.b,edge.a]
  const ex=edge.example,question=data.prompts.find(q=>q.slug===ex?.slug)
  return `<div class="proof"><div class="line"><strong>${byMovie(keys[0])}<span class="arrow">×</span>${byMovie(keys[1])}</strong><em>${edge.n}회</em></div>
- ${question?`<p>최근 1주 예시 · <a href="q/${esc(question.slug)}/#pair-${[edge.a,edge.b].sort().join('-')}">${esc(question.text)}</a> · ${ex.count}회</p>`:'<p>최근 한 주 자료에서 두 편이 함께 나온 질문 예시는 찾지 못했어요.</p>'}</div>`
+ ${question?`<p>최근 1주 예시 · <a href="q/${esc(question.slug)}/#pair-${[edge.a,edge.b].sort().join('-')}">${esc(question.text)}</a> · ${ex.count}회 · ${ext(ref('q',question.slug),'GenRank 질문 ↗')}</p>`:'<p>최근 한 주 자료에서 두 편이 함께 나온 질문 예시는 찾지 못했어요.</p>'}<p>출처 GenRank.com · ${keys.map(k=>ext(ref('e',entry(k).slug),text(k)+' ↗')).join(' · ')}</p></div>`
 }
 function showReasons(){
  const [u,v]=selected,chain=[u,...draw.mid,v]
@@ -151,22 +165,16 @@ function result(r,scroll=true){
  <div>${draw.mid.map(buttonShow).join('<br>')}</div></div>
  <div class="stub-foot"><div><span class="mini">A01 · FIRST PICK</span><b>${esc(text(u))}</b></div><div><span class="mini">A02 · SECOND PICK</span><b>${esc(text(v))}</b></div></div></article>
  <div id="ticketActions" class="actions">
- <button class="solid" id="ask">${ico('share',17)} 초대장 만들기</button>
+ <button class="outline" id="saveResult"></button><button class="solid" id="ask">${ico('share',17)} 초대장 만들기</button>
  ${draw.kind!=='duo'?'<button class="outline" id="again">'+ico('reset',17)+' 봤어요, 다른 영화</button>':''}</div>
  <p id="reshow" role="status" class="fine">${seen.size?'이번에 본 영화로 표시한 '+seen.size+'편을 제외했어요.':''}</p>
  <p class="by">${stamp(data,true)}</p>
  </div>${showReasons()}</div>`
  $('backPick').onclick=()=>{saveHash(address('pick'));route()}
+ $('saveResult').onclick=saveTicket;savedLabel()
  $('ask').onclick=()=>share(false)
  if($('saveDate'))$('saveDate').onclick=()=>share(false)
- if($('again'))$('again').onclick=()=>{
-   const tmp=new Set([...seen,...draw.mid])
-   const r=p.select(...selected,tmp)[0]
-   if(!r){$('reshow').innerHTML='같은 조건에서 더 추천할 영화가 없어요. <button id="unsee" class="small-action">본 영화 표시 초기화</button>'
-    $('unsee').onclick=()=>{seen.clear();result(p.select(...selected)[0]);saveHash(address('show'),true)}
-    return}
-   seen=tmp;reserved='';result(r,false);saveHash(address(),true)
- }
+ if($('again'))$('again').onclick=observed
  if(scroll){resultBox.focus({preventScroll:true});window.scrollTo(0,0)}
 }
 function share(invite){
@@ -184,8 +192,8 @@ function share(invite){
   const ok=invite||($('when').validity.valid&&$('when').value.length===16)
   for(const action of ['copyBtn','download','send'])if($(action))$(action).disabled=!ok
   if(!ok){$('shareNote').textContent='유효한 날짜와 시간을 선택하세요.';$('qr').replaceChildren();$('copyBox').value='';return}
-  if(!invite){slot=$('when').value; if(!reserved)saveHash(address(),true)}
-  const href=invite?'#join/'+selected[0]+'/_':address()+'/'+($('night')?.value||choices[0])
+  if(!invite){slot=$('when').value; if(!reserved&&mode==='show')saveHash(address('show'),true)}
+  const href=invite?'#join/'+selected[0]+'/_':address('show')+'/' +($('night')?.value||choices[0])
   latest=chosen(href);$('copyBox').value=latest
   $('shareNote').textContent=invite?'':slotKo(slot)
   if(window.qrcode){
@@ -221,6 +229,7 @@ function share(invite){
  update();$('sharing').showModal()
 }
 function setup(){
+ installCinema();setupGame()
  $('choices').onclick=e=>{const t=e.target.closest('[data-seat]');if(t)showFilms(+t.dataset.seat)}
  $('search').oninput=redraw
  $('search').onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'){const first=$('options').querySelector('[data-film]');if(first)selectFilm(first.dataset.film)}}
@@ -231,11 +240,290 @@ function setup(){
  }
  $('print').onclick=()=>{
    if(!entry(selected[1])){showFilms(1);return}
-   const r=p.select(...selected)[0]
+   const r=p.select(...selected,seen)[0]
    if(!r){notify('연결을 찾지 못했어요. 다른 영화를 한 편 골라 주세요.');return}
    reserved='';result(r);saveHash(address())
  }
  $('invite').onclick=()=>share(true)
- window.addEventListener('hashchange',()=>route())
+ window.addEventListener('hashchange',()=>{
+   for(const dlg of document.querySelectorAll('dialog[open]'))dlg.close()
+   route()
+ })
 }
+let model,store,limit=1,off=false,focus,cacheKey='',labSpot,transient=false
+const storageKey='saipyo:shelf:1'
+function readSaved(){
+ let s
+ try{s=localStorage.getItem(storageKey)}catch{transient=true}
+ return readShelf(s,p,data.week)
+}
+function writeSaved(message){
+ try{localStorage.setItem(storageKey,JSON.stringify(store));transient=false}catch{transient=true}
+ $('savedN').textContent=String(store.tickets.length)
+ notify(transient?'저장이 차단되어 이 창에서만 기억합니다.':message)
+}
+function ticketIsSaved(){
+ return draw&&store.tickets.some(t=>t.a===selected[0]&&t.b===selected[1]&&t.mid.join('-')===draw.mid.join('-'))
+}
+function saveTicket(){
+ if(!draw)return
+ if(ticketIsSaved()){viewShelf();return}
+ store=bookmark(store,{week:data.week,a:selected[0],b:selected[1],mid:draw.mid})
+ writeSaved('표를 저장했어요. 다음에 보관함에서 이어 보세요.')
+ savedLabel()
+}
+function savedLabel(){
+ for(const button of [$('keep'),$('saveResult')])if(button)button.innerHTML=shelfTag+(ticketIsSaved()?' 저장됨 · 열기':' 표 저장')
+}
+function viewShelf(){
+ const cr=store.tickets.map((t,i)=>`<li><button data-open="${i}"><strong>${t.mid.map(k=>esc(text(k))).join(' / ')}</strong><span>${esc(text(t.a))} × ${esc(text(t.b))}</span></button><button class="remove" data-remove="${i}" aria-label="${esc(t.mid.map(text).join(' / '))} 표 삭제">표 삭제</button></li>`)
+ const done=store.movies.map(k=>`<button class="restore" data-restore="${k}" aria-label="${esc(text(k))} 다시 추천에 포함">${esc(text(k))} ${ico('close',13)}</button>`)
+ $('shelfBody').innerHTML=`<p class="fine">${transient?'저장이 차단되어 이 창을 열어 둔 동안만 기억합니다.':'이 브라우저에만 저장해요. 다른 사람의 기기나 초대 링크로는 옮겨지지 않습니다.'}</p>
+ <h3>저장한 표 ${cr.length}장</h3><p class="fine">현재 편성의 최근 24장을 남겨요. 표를 누르면 영화를 다시 열고 시간을 정할 수 있어요.</p>
+ ${cr.length?'<ul class="saved-list">'+cr.join('')+'</ul>':'<p class="blank">보고 싶은 작품에서 ‘표 저장’을 눌러 두세요.</p>'}
+ <h3>본 영화 ${done.length}편</h3><p class="fine">추천에서 빼 둔 영화입니다. 제목을 누르면 다시 추천합니다.</p>
+ <div class="restores">${done.join('')||'<p class="blank">아직 표시한 영화가 없어요.</p>'}</div>`
+ if(!$('shelf').open)$('shelf').showModal()
+}
+function shelfAction(e){
+ const b=e.target.closest('button')
+ if(!b)return
+ const {open,remove,restore}=b.dataset
+ if(open!==undefined){
+   const t=store.tickets[+open]
+   if(!t)return
+   $('shelf').close()
+   slot=startAt()
+   const link=`#show/${t.a}/${t.b}/${t.mid.join('-')}/${encodeURIComponent(slot)}/${data.week}`
+   saveHash(link);route();return
+ }
+ if(remove!==undefined&&store.tickets[+remove]){
+   store.tickets.splice(+remove,1)
+   writeSaved('보관함에서 표 한 장을 뺐습니다.')
+ }else if(restore&&entry(restore)){
+   store.movies=store.movies.filter(k=>k!==restore);seen.delete(restore)
+   writeSaved(text(restore)+' 다시 추천할게요.')
+ }else return
+ viewShelf();if(mode==='pick')refresh();else if(mode==='show')savedLabel()
+ const close=$('shelf').querySelector('[data-close]')
+ ;($('shelfBody').querySelector(remove!==undefined?'[data-remove]':'[data-restore]')||close).focus({preventScroll:true})
+}
+function refresh(){
+ const [a,b]=selected
+ seen=new Set(store.movies)
+ draw=entry(b)?p.select(a,b,seen)[0]:null
+ const sole=model.show().byId.get(pairId(a,b))
+ $('askPair').hidden=!sole||!draw||draw.mid[0]!==sole.k
+ $('quick').innerHTML=instant(data,p,model,selected,draw,store.movies)
+ $('dateNow').hidden=!draw;$('excludeNow').hidden=!draw||draw.kind==='duo'
+ $('print').hidden=!draw&&!!entry(b)
+ if($('keep'))$('keep').onclick=saveTicket
+ savedLabel()
+ if(!draw&&entry(b))$('quick').insertAdjacentHTML('beforeend','<button class="outline" data-shelf>보관함 열기</button>')
+ if(draw?.mid.length===2&&draw.kind!=='duo'){
+   $('excludeNow').innerHTML=ico('reset',16)+' 본 영화 고르기'
+ }else $('excludeNow').innerHTML=ico('reset',16)+' 봤어요, 빼기'
+ const panel=model.show(limit)
+ focus=panel.byId.get(pairId(a,b))?.k||draw?.mid.find(k=>panel.groups.get(k).length)||panel.order[0]
+ off=false
+ paintHall()
+}
+function paintHall(){
+ const key=[limit,focus,...selected].join('-')
+ const area=$('house')
+ if(key===cacheKey&&area.querySelector('.proscenium').classList.contains('blackout')===off)return
+ cacheKey=key
+ area.innerHTML=hall(data,p,model,focus,selected,off,limit)
+ dailyLabel()
+}
+function goPair(a,b,scroll){
+ selected=[a,b];seen.clear();reserved=''
+ saveHash(address('pick'))
+ showChoices(scroll)
+ if(scroll)document.querySelector('[data-seat="0"]').focus({preventScroll:true})
+}
+function seatClick(e){
+ const el=e.target.closest('button,[data-i]'),panel=model.show(limit)
+ if(!el)return
+ if(el.hasAttribute('data-lab')){$('lab').scrollIntoView({block:'start'});$('lab').querySelector('[data-limit="2"]').focus({preventScroll:true});return}
+ if(el.id==='puzzle'){
+   if(limit===2){
+     limit=1;refresh();$('lab').innerHTML=lab(data,p,model,limit,labSpot)
+     $('puzzle').focus({preventScroll:true});return
+   }
+   const seat=panel.seats[+$('seatNumber').value]
+   if(seat)puzzleLink(seat)
+   return
+ }
+ let pick
+ if(el.id==='blackout'){
+   off=!off;paintHall()
+   $('blackout').focus({preventScroll:true})
+   notify(off?text(focus)+' 한 편만으로 이어지던 '+panel.groups.get(focus).length+'쌍을 어둡게 표시했어요.':'꺼진 자리를 다시 켰어요.')
+   return
+ }
+ if(el.dataset.i!==undefined)pick=panel.seats[+el.dataset.i]
+ if(el.id==='sit')pick=panel.seats[+$('seatNumber').value]
+ if(el.id==='nextSeat'){
+   const old=panel.byId.get(pairId(...selected))
+   const next=panel.order.filter(x=>panel.groups.get(x).length>0)
+   const k=next[(next.indexOf(old?.k)+1)%next.length]
+   pick=panel.groups.get(k)?.[0]
+ }
+ if(pick){
+   goPair(pick.a,pick.b,window.innerWidth<=840)
+   if(el.id&&window.innerWidth>840)$(el.id)?.focus({preventScroll:true})
+ }
+}
+function markWatched(keys){
+ if(!keys.length)return
+ store=setAside(store,keys)
+ writeSaved(keys.map(text).join(' · ')+' 제외했어요. 보관함에서 바꿀 수 있어요.')
+ seen=new Set(store.movies)
+ if(mode==='pick'){refresh();return}
+ const next=p.select(...selected,seen)[0]
+ if(next){reserved='';result(next,false);saveHash(address(),true)}
+ else {saveHash(address('pick'),true);showChoices()}
+}
+function observed(){
+ if(!draw||draw.kind==='duo')return
+ if(draw.mid.length===1){markWatched(draw.mid);return}
+ $('shelfBody').innerHTML=`<h3>어느 영화를 보셨나요?</h3><p>보관함의 본 영화에 넣고 다음 후보를 찾습니다.</p><div class="restores">${draw.mid.map(k=>`<button data-omit="${k}" class="outline">${esc(text(k))}</button>`).join('')}<button data-omit="all" class="solid">둘 다 봤어요</button></div>`
+ for(const b of $('shelfBody').querySelectorAll('[data-omit]'))b.onclick=()=>{
+   $('shelf').close();markWatched(b.dataset.omit==='all'?draw.mid:[b.dataset.omit])
+ }
+ $('shelf').showModal()
+}
+function installCinema(){
+ model=theatre(data)
+ store=readSaved()
+ $('savedN').textContent=String(store.tickets.length)
+ $('shelfBody').onclick=shelfAction
+ document.addEventListener('click',e=>{if(e.target.closest('[data-shelf]'))viewShelf()})
+ $('dateNow').onclick=()=>{if(draw)share(false)}
+ $('excludeNow').onclick=observed
+ $('house').onclick=seatClick
+ $('house').onpointerover=e=>{
+   const t=e.target.closest('[data-i]')
+   if(!t)return
+   const r=model.show(limit).seats[+t.dataset.i]
+   if(r)$('seatStatus').innerHTML=readSeat(r,p.movies)
+ }
+ $('house').onpointerleave=()=>{
+   const r=model.show(limit).seats[+$('seatNumber').value]
+   if(r)$('seatStatus').innerHTML=readSeat(r,p.movies)
+ }
+ $('house').onchange=e=>{
+   if(e.target.id!=='seatNumber')return
+   const r=model.show(limit).seats[+e.target.value]
+   if(r)$('seatStatus').innerHTML=readSeat(r,p.movies)
+ }
+ $('lab').onclick=e=>{
+   const button=e.target.closest('button')
+   if(!button)return
+   const {study,studyfilm,limit:threshold}=button.dataset
+   if(study&&model.zero.has(study)){goPair(...study.split('-'),true);return}
+   if(threshold){
+     limit=Number(threshold);focus=model.show(limit).order[0];off=false;paintHall()
+   }else if(studyfilm)labSpot=studyfilm
+   else return
+   $('lab').innerHTML=lab(data,p,model,limit,labSpot)
+   const selector=threshold?'[data-limit="'+limit+'"]':'[data-studyfilm="'+labSpot+'"]'
+   $('lab').querySelector(selector)?.focus({preventScroll:true})
+ }
+ window.addEventListener('storage',e=>{
+   if(e.key!==storageKey&&e.key!==null)return
+   store=readSaved()
+   $('savedN').textContent=String(store.tickets.length)
+   if(mode==='pick')refresh();else if(mode==='show')savedLabel()
+   if($('shelf').open&&$('shelfBody').querySelector('[data-omit]')===null)viewShelf()
+ })
+}
+
+let gameRow=null, guesses=[], hint=false
+const dailyKey='saipyo:daily:1'
+function playedToday(){
+ try{const saved=JSON.parse(localStorage.getItem(dailyKey))
+  if(saved?.day===koreanDay()&&saved?.week===data.week&&[1,2,3].includes(saved.attempts))return saved
+ }catch{}
+ return null
+}
+function dailyLabel(){
+ $('daily').textContent=playedToday()?'오늘의 빈칸 ✓':'오늘의 빈칸'
+}
+function openGame(r){
+ if(!r)return
+ const link=puzzleId(r,data.week)
+ saveHash(link);route()
+}
+function drawGame(focus=true){
+ const container=$('quiz')
+ document.title='두 영화 사이, 어느 한 편? · 사이표'
+ $('screening').hidden=true;$('chooseView').hidden=true;container.hidden=false
+ container.innerHTML=game(data,p,model,gameRow,guesses,hint,playedToday())
+ if(focus){container.focus({preventScroll:true});window.scrollTo(0,0)}
+}
+function puzzleLink(row){
+ const href=chosen(puzzleId(row,data.week))
+ const nameA=text(row.a),nameB=text(row.b)
+ $('shareHeading').textContent='정답을 숨긴 초대장'
+ $('shareBox').innerHTML=`<p class="prompt-invite">“${esc(nameA)}” 그리고 “${esc(nameB)}”. 두 영화 사이에 딱 한 편, 뭘까요?</p>
+ <p class="fine">상대방이 문제를 풀면 그 영화로 함께 볼 시간을 정할 수 있어요. 링크에는 두 영화 번호와 편성 주만 담깁니다.</p>
+ <div id="qr" class="qr"></div>
+ <label for="copyBox" class="sr">문제 링크</label><input type="text" class="share-field" id="copyBox" value="${esc(href)}" readonly>
+ <div class="actions"><button class="solid" id="copyBtn">문제 링크 복사</button><button class="outline" id="tryRiddle">문제 열기</button>${navigator.share?'<button class="outline" id="quizSend">공유</button>':''}</div><div id="shareNote" role="status"></div>`
+ const box=$('copyBox'),notice=$('shareNote')
+ if(window.qrcode){const code=window.qrcode(0,'M');code.addData(href);code.make();$('qr').innerHTML=code.createSvgTag(4,16,'사이표 퀴즈 QR','두 영화 사이')}
+ $('copyBtn').onclick=async()=>{
+   try{await navigator.clipboard.writeText(href);notice.textContent='복사했어요. 함께 볼 사람에게 문제를 보내세요.'}
+   catch{box.select();notice.textContent='선택한 링크를 직접 복사해 주세요.'}
+ }
+ $('tryRiddle').onclick=()=>{$('sharing').close();openGame(row)}
+ if($('quizSend'))$('quizSend').onclick=async()=>{
+   try{await navigator.share({title:'사이표 · 빈칸 상영회',text:nameA+'와 '+nameB+'를 잇는 한 편, 맞혀 볼래?',url:href})}
+   catch(e){if(e.name!=='AbortError')notice.textContent='대신 문제 링크를 복사해서 보내세요.'}
+ }
+ $('sharing').showModal()
+}
+function setupGame(){
+ dailyLabel()
+ $('daily').onclick=()=>openGame(daily(model))
+ $('askPair').onclick=()=>{
+    const problem=riddle(model,p,...selected)
+    if(problem)puzzleLink(problem)
+ }
+ $('quiz').onclick=e=>{
+   const t=e.target.closest('button')
+   if(!t||!gameRow)return
+   const {a,b,k,choices}=gameRow,ds=t.dataset
+   if('quit' in ds){goPair(a,b,true);$('quiz').hidden=true;return}
+   if('gameSend' in ds){puzzleLink(gameRow);return}
+   if('gameNext' in ds){
+     const s=model.show(1),r=s.byId.get(pairId(a,b))
+     const i=s.seats.indexOf(r)
+     let j=1
+     while(j<s.seats.length&&s.seats[(i+j)%s.seats.length].k===k)j++
+     openGame(s.seats[(i+j)%s.seats.length]);return
+   }
+   if('hint' in ds){hint=true;drawGame(false);$('quiz').querySelector('[data-guess]')?.focus({preventScroll:true});return}
+   if(choices.includes(ds.guess)&&!guesses.includes(ds.guess)&&!guesses.includes(k)){
+     guesses.push(ds.guess)
+     if(ds.guess===k&&daily(model)?.id===pairId(a,b)&&!playedToday()){
+       try{localStorage.setItem(dailyKey,JSON.stringify({day:koreanDay(),week:data.week,attempts:guesses.length}))}catch{}
+       dailyLabel()
+     }
+     drawGame(false)
+     $('quiz').querySelector('[data-plan],[data-guess]:not([disabled])')?.focus({preventScroll:true})
+     return
+   }
+   if(!guesses.includes(k))return
+   if('gameSave' in ds||'plan' in ds){
+     selected=[a,b];draw=p.select(a,b)[0];reserved=''
+     if(draw?.mid[0]!==k){notify('이 문제의 편성이 바뀌었습니다. 다른 자리를 확인해 주세요.');return}
+     if('plan' in ds){slot=startAt();share(false)}
+     else{saveTicket();t.textContent='저장됨 · 열기'}
+   }
+ }
+}
+
 grab()
