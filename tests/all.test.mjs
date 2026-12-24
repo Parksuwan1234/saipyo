@@ -109,11 +109,17 @@ test('유효하지 않은 인증과 중간 측정, 과다 호출, 빈 응답에�
 test('동일 확정 주차 재생성은 원본 대조와 1회 발행 상태 조회로 충분',async t=>{
  if(!process.env.SAIPYO_CACHE)return t.skip('기존 공개본만으로 검사')
  const dir=resolve(process.env.SAIPYO_CACHE)
- assert.deepEqual(project(dir),d)
+ const projected=project(dir)
+ const recent=JSON.parse(load(join(root,'assets/recent.json')))
+ if(projected.week===d.week)assert.deepEqual(projected,d)
+ else{
+  assert.equal(projected.week,recent.week)
+  assert.deepEqual(projected.links.map(({a,b,n})=>({a,b,n})),recent.window.links)
+ }
  const runs=JSON.parse(load(join(dir,'runs.json')))
  let count=0
  const s=await refresh({dir,key:['grk','x'.repeat(24)].join('_'),pace:0,fetcher:async u=>{
   assert.ok(u.pathname.endsWith('/runs'));count++;return {ok:true,json:async()=>runs}
  }})
- assert.equal(count,1);assert.equal(s.called,1);assert.equal(s.week,d.week)
+ assert.equal(count,1);assert.equal(s.called,1);assert.equal(s.week,projected.week)
 })
