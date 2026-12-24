@@ -101,7 +101,7 @@ export function lab(data,p,h,limit=1,spot){
    if(!r)return '<p>두 조건에서 모두 혼자 잇는 영화 쌍이 없어요.</p>'
    const m=x=>origin(p.movies.get(x))
    return `<div class="example-line"><p>${m(r.a)} × ${m(r.b)}</p>${r.bridges.map(c=>`<p class="${Math.min(c.x,c.y)<limit?'strike':''}"><span>${m(c.k)}</span><span>${c.x}회 · ${c.y}회</span><b>${Math.min(c.x,c.y)<limit?'제외':'남음'}</b></p>`).join('')}</div>
-    <p>첫 숫자는 ${esc(p.movies.get(r.a).title)}, 둘째는 ${esc(p.movies.get(r.b).title)}와 각각 같이 나온 답변 수예요.
+    <p>숫자는 위 두 작품과 각각 같은 답변에 나온 횟수예요. 왼쪽이 첫 번째 영화, 오른쪽이 두 번째 영화입니다.
     ${gained.includes(r)?'2회 기준에서는 다른 후보가 빠져 딱 한 편만 남아요.':lost.includes(r)?'2회 기준에서는 이 한 편도 빠져요.':'양쪽에 적어도 두 번 등장해 두 기준 모두에서 하나뿐입니다.'}</p>
     <button class="small-action" data-study="${r.id}">두 편으로 표 뽑기 ${ico('right',16)}</button>`
  }
@@ -147,7 +147,7 @@ export function home(data,p,h,values,examples){
  </section>
  <div class="editorial"><div class="noteart"><img width="640" height="438" src="assets/duet.svg" alt="팝콘을 나눠 먹는 고양이와 토끼"></div>
  <div class="column"><span class="eyebrow">PROGRAM NOTE &nbsp; / &nbsp; ${data.films.length}편</span><h2>많이 불린 영화가<br>더 많은 사이를 이을까요?</h2>
- <p>네 주 동안 가장 많이 나온 ${origin(popular)}는 ${popular.n}개 답변에 등장하고, 혼자 잇는 쌍은 ${h.show().groups.get(popular.key).length}개입니다. ${origin(p.movies.get(star))}는 ${p.movies.get(star).n}개 답변에 나왔지만 혼자 잇는 쌍은 <b>${h.show().groups.get(star).length}개</b>예요.</p>
+ <p>네 주 동안 가장 많이 언급된 영화는 ${origin(popular)}입니다. ${popular.n}개 답변에 등장했고, 이 영화만 연결하는 쌍은 ${h.show().groups.get(popular.key).length}개예요. ${p.movies.get(star).n}개 답변에 나온 ${origin(p.movies.get(star))}의 경우 혼자 잇는 쌍이 <b>${h.show().groups.get(star).length}개</b>입니다.</p>
  <p class="by">${stamp(data)} · 여기서 ‘혼자’는 ${data.films.length}편 중 중간 후보가 이 영화 한 편뿐이라는 뜻입니다.</p></div></div>
  <section id="lab" aria-label="한 번뿐인 연결을 뺀 결과 비교">${lab(data,p,h)}</section>
  <section class="listing"><div class="line"><h2>또 다른 두 영화로 시작하기</h2><a class="small-action" href="program/">${data.films.length}편 목록 ${ico('right',15)}</a></div><div class="chips">${examples}</div>
