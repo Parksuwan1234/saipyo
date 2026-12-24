@@ -1,3 +1,5 @@
+import {installLights} from './usher.mjs'
+let activeHouse
 import {daily,game,koreanDay,riddle,puzzleId} from './riddle.mjs'
 import {theatre,readShelf,setAside,bookmark} from './theatre.mjs'
 import {pairId} from './pair.mjs'
@@ -27,6 +29,7 @@ const grab=async()=>{
     p=booth(data)
     defaults=initial.map((t,i)=>data.films.find(m=>m.title===t)?.key||data.films[i]?.key)
     setup()
+    if($('houseData'))activeHouse=installLights(data,JSON.parse($('houseData').textContent),notify)
     fetchStatus.hidden=true
     route(false)
     if(Date.now()-Date.parse(data.week+'T00:00:00+09:00')>8*86400000){fetchStatus.hidden=false;fetchStatus.textContent='저장된 편성으로 열었어요. '+data.week+' 시작 주까지의 자료입니다. 현재 추이는 출처에서 확인하세요.'}
@@ -46,6 +49,7 @@ function saveHash(s,replace=false){
  if(s!==location.hash)history[replace?'replaceState':'pushState'](null,'',s)
 }
 function route(scroll=true){
+ if(activeHouse?.(scroll))return
  const [action,u,v,ask,when,edition,night]=location.hash.slice(1).split('/')
  $('quiz').hidden=true
  if(action==='quiz'&&ask===data.week&&entry(u)&&entry(v)){
@@ -83,7 +87,7 @@ function route(scroll=true){
 }
 function showChoices(scroll=true,join=false){
  mode='pick'
- document.title=title
+ document.title=activeHouse?'사이표 · 두 영화 사이의 빈칸 퀴즈와 영화 초대장':title
  $('quiz').hidden=true;$('screening').hidden=true;$('chooseView').hidden=false
  $('choices').innerHTML=ticketInner(...selected.map(entry))
  $('print').innerHTML=(entry(selected[1])?'표와 근거 보기':'두 번째 영화 고르기')+' '+ico('right',16)

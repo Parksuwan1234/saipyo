@@ -60,7 +60,7 @@ function fold(s){let out='',n=0;for(const c of s){
   if(n+width>73){out+='\r\n ';n=1}
   n+=width;out+=c
 }return out}
-export function calendar(name,slot,url,now=Date.now()){
+export function calendar(name,slot,url,now=Date.now(),label='둘이 보는 영화'){
   if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(slot)) throw Error('시간을 다시 선택해 주세요.')
   const begin=new Date(slot+':00+09:00')
   if(!Number.isFinite(begin.valueOf())||new Date(+begin+32400000).toISOString().slice(0,16)!==slot)throw Error('날짜를 다시 선택해 주세요.')
@@ -68,7 +68,7 @@ export function calendar(name,slot,url,now=Date.now()){
   const esc=s=>s.replace(/[\\;,]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n').replace(/\r/g,'')
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Saipyo//Cinema//KO','CALSCALE:GREGORIAN','BEGIN:VEVENT',
     'UID:'+stamp(begin)+'-'+String(now)+'@saipyo.local','DTSTAMP:'+stamp(now),'DTSTART:'+stamp(begin),
-    'SUMMARY:'+esc('둘이 보는 영화 · '+name),'DESCRIPTION:'+esc('사이표에서 고른 영화입니다. 상영 시간과 시청처는 별도 확인해 주세요.\n'+url),
+    'SUMMARY:'+esc(label+' · '+name),'DESCRIPTION:'+esc('사이표에서 고른 영화입니다. 상영 시간과 시청처는 별도 확인해 주세요.\n'+url),
     'END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n')
 }
 export function slotKo(slot){
