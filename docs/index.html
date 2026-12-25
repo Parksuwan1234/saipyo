@@ -2,30 +2,36 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>사이표 · 영화 모임 열 편을 최대한 살리는 상영 달력</title><meta name="description" content="영화 모임에서 받은 열 편으로 한 주 한 편씩 볼 상영표를 만드세요. 남길 영화와 주 수를 정하면 GenRank 한국 영화 80편의 동시 언급을 바탕으로 매주 퀴즈 입장권과 달력 파일이 나옵니다."><meta name="theme-color" content="#f7f2df">
+<title>사이표 · 두 장으로 한 편을 찾고, 열 편으로 매주 만나는 영화 모임</title><meta name="description" content="하루 한 문제, 친구와 반쪽 티켓 두 장을 맞춰 한 편을 찾으세요. 그 영화를 지키며 열 명의 추천작으로 주간 상영표를 만들고 매주 다음 입장권을 엽니다. 출처 GenRank.com 한국 영화 80편."><meta name="theme-color" content="#f7f2df">
 <link rel="canonical" href="https://parksuwan1234.github.io/saipyo/">
 <meta property="og:locale" content="ko_KR"><meta property="og:type" content="website"><meta property="og:site_name" content="사이표">
-<meta property="og:title" content="사이표 · 영화 모임 열 편을 최대한 살리는 상영 달력"><meta property="og:description" content="영화 모임에서 받은 열 편으로 한 주 한 편씩 볼 상영표를 만드세요. 남길 영화와 주 수를 정하면 GenRank 한국 영화 80편의 동시 언급을 바탕으로 매주 퀴즈 입장권과 달력 파일이 나옵니다.">
+<meta property="og:title" content="사이표 · 두 장으로 한 편을 찾고, 열 편으로 매주 만나는 영화 모임"><meta property="og:description" content="하루 한 문제, 친구와 반쪽 티켓 두 장을 맞춰 한 편을 찾으세요. 그 영화를 지키며 열 명의 추천작으로 주간 상영표를 만들고 매주 다음 입장권을 엽니다. 출처 GenRank.com 한국 영화 80편.">
 <meta property="og:image" content="https://parksuwan1234.github.io/saipyo/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://parksuwan1234.github.io/saipyo/"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preload" as="font" type="font/woff2" href="assets/type/bill.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/type/book.woff2" crossorigin>
-<link href="assets/style.css" rel="stylesheet"><link href="assets/stalls.css" rel="stylesheet">
+<link href="assets/style.css" rel="stylesheet"><link href="assets/stalls.css" rel="stylesheet"><link href="assets/halves.css" rel="stylesheet">
 <script src="assets/doors.js"></script></head>
 <body class="pc" data-current="2026-12-20" data-edition="2026-12-20" data-star="f15"><a href="#front" class="skip-plan">상영표로 건너뛰기</a>
 <header class="bar pc-brand"><div class="bar-left"><a class="word" href="./" aria-label="사이표 첫 화면"><img src="assets/mark.svg" alt="" width="46" height="37"><span>사이표</span></a><span class="brand-en" lang="en">SAIPYO<br>FILM CLUB</span></div>
-<nav aria-label="영화관"><a href="play.html#today">오늘의 퀴즈</a><a href="projection/">영사실 노트</a>
+<nav aria-label="영화관"><a href="play.html#today">혼자 푸는 퀴즈</a><a href="projection/">영사실 노트</a>
 <a href="program/">영화 80편</a><button disabled data-wait aria-label="이용법" data-do="guide"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm-3-13a3.1 3.1 0 1 1 5 2.5c-1.2.9-2 1.1-2 2.5m0 3h.01"/></svg> <span>이용법</span></button></nav></header>
 <div id="pcStatus" role="status" hidden></div>
 <noscript><p class="pc-js">예시 상영표입니다. 제목이나 기간을 바꾸려면 자바스크립트가 필요합니다. <a href="program/">영화별 자료 읽기</a></p></noscript>
 <main>
 <div id="resume" hidden></div>
+<div id="dailyHalf"><section class="split-strip" aria-label="매일 바뀌는 반쪽 티켓">
+ <div class="split-day"><button disabled data-wait data-do="pocket" aria-label="내가 찾은 영화 0일, 티켓 수첩 열기">
+ <i aria-hidden="true">01</i><span>오늘의 반쪽 티켓<small>매일 0시 새 표 · 수첩 <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></small></span></button></div>
+ <div class="split-two"><span class="split-film"><i aria-hidden="true" class="half-mark ">A</i><span><a class="" href="https://www.genrank.com/ko-kr/e/%EB%8F%99%EA%B2%BD-%EC%9D%B4%EC%95%BC%EA%B8%B0" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">동경 이야기</a><small><a class="film-src" href="https://www.genrank.com/ko-kr/e/%EB%8F%99%EA%B2%BD-%EC%9D%B4%EC%95%BC%EA%B8%B0" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">연결 29편 ↗</a></small></span></span><i class="plus" aria-hidden="true">+</i><span class="split-film"><i aria-hidden="true" class="half-mark ">B</i><span><a class="" href="https://www.genrank.com/ko-kr/e/%ED%8C%8C%EB%AC%98" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">파묘</a><small><a class="film-src" href="https://www.genrank.com/ko-kr/e/%ED%8C%8C%EB%AC%98" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">연결 14편 ↗</a></small></span></span></div>
+ <div class="split-act"><span>두 표에 겹치는 영화는 한 편.</span><button disabled data-wait data-do="daily">두 장 맞춰 보기 <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div>
+ </section></div>
 <div id="front" tabindex="-1" aria-busy="true">
 <div class="pc-spread"><section class="pc-left" id="plan" aria-label="영화 모임 편성">
  <div class="pc-slug"><i></i>영화 모임 편성실<span></span>주 1회</div>
  <h1 tabindex="-1">10주로 잡으면<br><em>세 편</em>만 바꿔요.</h1>
- <p class="pc-lede">열 명이 한 편씩 추천했다면, 매주 함께 볼 상영표를 짜세요. <a class="" href="https://www.genrank.com/ko-kr/c/content-film" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">GenRank.com</a>에서 같은 AI 답변에 나온 영화까지 한 자리씩, 80석을 켭니다.</p>
+ <p class="pc-lede">열 명의 추천작으로 매주 한 편씩 볼 상영표를 짜세요. <a class="" href="https://www.genrank.com/ko-kr/c/content-film" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">GenRank.com 영화 80편</a>을 한 자리씩, 같은 AI 답변에 나온 영화까지 켜요.</p>
  <div class="pc-control"><div class="pc-controltop"><b>몇 주 동안 만날까요?</b><button disabled data-wait data-do="proof">왜 최소 10주? <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></button></div>
  <div class="pc-frames" role="group" aria-label="가능한 모임 기간과 추천작 유지 수"><button disabled data-wait type="button" data-span="10" aria-pressed="true" data-focus="span-10"><strong>10<small>주</small></strong><span>7편 유지</span></button><button disabled data-wait type="button" data-span="11" aria-pressed="false" data-focus="span-11"><strong>11<small>주</small></strong><span>8편 유지</span></button><button disabled data-wait type="button" data-span="12" aria-pressed="false" data-focus="span-12"><strong>12<small>주</small></strong><span>9편 유지</span></button><button disabled data-wait type="button" data-span="13" aria-pressed="false" data-focus="span-13"><strong>13<small>주</small></strong><span>모두 유지</span></button></div><div class="pc-nudge" role="status">13주로 늘리면 열 편을 다 남길 수 있어요.</div></div>
  <div class="pc-original"><div class="pc-who"><span>언급 상위 열 편 예시</span><button disabled data-wait data-do="pick">우리 열 편 고르기 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div>
@@ -37,7 +43,7 @@
  <img src="assets/projectionist.svg" width="156" height="95" alt="">
  <span class="lamp-check">좌석별 근거 <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></span></button>
  <div class="pc-fade"><button disabled data-wait data-do="before" aria-pressed="false">원안 72석 보기</button><button disabled data-wait data-do="ban">한 편 제외하기</button></div></div>
- <p class="pc-source"><a class="" href="https://www.genrank.com/ko-kr/c/content-film" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">출처 GenRank.com</a> · 2026.11.29~12.20 시작 4주</p>
+ <div class="source-control"><p class="pc-source"><a class="" href="https://www.genrank.com/ko-kr/c/content-film" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">출처 GenRank.com</a> · 2026.11.29~12.20 시작 4주</p><button disabled data-wait data-do="trace">자료 상태·복구 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div>
  <p class="pc-jump"><a href="#bill">상영표 10편 보기 <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="m5 9 7 7 7-7"/></svg></a><button disabled data-wait data-do="share">모임표 보내기 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 15V3m-5 5 5-5 5 5M5 11H4v10h16V11h-1"/></svg></button></p>
  </section><section class="pc-paper" id="bill" aria-label="완성한 영화 모임 상영표">
  <div class="pc-paperhead"><div><span class="pc-mono">SAIPYO　/　NO. 10</span><h2>우리 모임 상영표</h2></div>
@@ -48,48 +54,50 @@
    <button disabled data-wait class="stub" data-show="1" aria-label="1주차 센과 치히로의 행방불명 모임표와 퀴즈"><i>01</i>
    <span><b>센과 치히로의 행방불명</b></span>
    </button>
-   <a class="companion" href="https://www.genrank.com/ko-kr/e/%EC%84%BC%EA%B3%BC-%EC%B9%98%ED%9E%88%EB%A1%9C%EC%9D%98-%ED%96%89%EB%B0%A9%EB%B6%88%EB%AA%85" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="센과 치히로의 행방불명 GenRank 원문 열기"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li><li class="">
+   <a class="companion" href="https://www.genrank.com/ko-kr/e/%EC%84%BC%EA%B3%BC-%EC%B9%98%ED%9E%88%EB%A1%9C%EC%9D%98-%ED%96%89%EB%B0%A9%EB%B6%88%EB%AA%85" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="센과 치히로의 행방불명 GenRank 원문 열기">원문 <svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li><li class="">
    <button disabled data-wait class="stub" data-show="2" aria-label="2주차 기생충 모임표와 퀴즈"><i>02</i>
    <span><b>기생충</b></span>
    </button>
-   <a class="companion" href="https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%83%9D%EC%B6%A9" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="기생충 GenRank 원문 열기"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li><li class="cut-in">
+   <a class="companion" href="https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%83%9D%EC%B6%A9" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="기생충 GenRank 원문 열기">원문 <svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li><li class="cut-in">
    <button disabled data-wait class="stub" data-show="3" aria-label="3주차 헤어질 결심 모임표와 퀴즈"><i>03</i>
    <span><del>너의 이름은.</del><b>헤어질 결심</b></span>
    <small>교체</small></button>
-   <a class="companion" href="https://www.genrank.com/ko-kr/e/%ED%97%A4%EC%96%B4%EC%A7%88-%EA%B2%B0%EC%8B%AC" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="헤어질 결심 GenRank 원문 열기"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li><li class="">
+   <a class="companion" href="https://www.genrank.com/ko-kr/e/%ED%97%A4%EC%96%B4%EC%A7%88-%EA%B2%B0%EC%8B%AC" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="헤어질 결심 GenRank 원문 열기">원문 <svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li><li class="">
    <button disabled data-wait class="stub" data-show="4" aria-label="4주차 세 얼간이 모임표와 퀴즈"><i>04</i>
    <span><b>세 얼간이</b></span>
    </button>
-   <a class="companion" href="https://www.genrank.com/ko-kr/e/3-idiots-2" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="세 얼간이 GenRank 원문 열기"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li><li class="cut-in">
+   <a class="companion" href="https://www.genrank.com/ko-kr/e/3-idiots-2" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="세 얼간이 GenRank 원문 열기">원문 <svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li><li class="cut-in">
    <button disabled data-wait class="stub" data-show="5" aria-label="5주차 메멘토 모임표와 퀴즈"><i>05</i>
    <span><del>살인의 추억</del><b>메멘토</b></span>
    <small>교체</small></button>
-   <a class="companion" href="https://www.genrank.com/ko-kr/e/%EB%A9%94%EB%A9%98%ED%86%A0" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="메멘토 GenRank 원문 열기"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li><li class="">
+   <a class="companion" href="https://www.genrank.com/ko-kr/e/%EB%A9%94%EB%A9%98%ED%86%A0" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="메멘토 GenRank 원문 열기">원문 <svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li><li class="">
    <button disabled data-wait class="stub" data-show="6" aria-label="6주차 벌새 모임표와 퀴즈"><i>06</i>
    <span><b>벌새</b></span>
    </button>
-   <a class="companion" href="https://www.genrank.com/ko-kr/e/%EB%B2%8C%EC%83%88" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="벌새 GenRank 원문 열기"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li><li class="">
+   <a class="companion" href="https://www.genrank.com/ko-kr/e/%EB%B2%8C%EC%83%88" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="벌새 GenRank 원문 열기">원문 <svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li><li class="">
    <button disabled data-wait class="stub" data-show="7" aria-label="7주차 로마 (2018) 모임표와 퀴즈"><i>07</i>
    <span><b>로마 (2018)</b></span>
    </button>
-   <a class="companion" href="https://www.genrank.com/ko-kr/e/%EB%A1%9C%EB%A7%88-roma-2018" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="로마 (2018) GenRank 원문 열기"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li><li class="">
+   <a class="companion" href="https://www.genrank.com/ko-kr/e/%EB%A1%9C%EB%A7%88-roma-2018" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="로마 (2018) GenRank 원문 열기">원문 <svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li><li class="">
    <button disabled data-wait class="stub" data-show="8" aria-label="8주차 화양연화 모임표와 퀴즈"><i>08</i>
    <span><b>화양연화</b></span>
    </button>
-   <a class="companion" href="https://www.genrank.com/ko-kr/e/%ED%99%94%EC%96%91%EC%97%B0%ED%99%94" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="화양연화 GenRank 원문 열기"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li><li class="">
+   <a class="companion" href="https://www.genrank.com/ko-kr/e/%ED%99%94%EC%96%91%EC%97%B0%ED%99%94" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="화양연화 GenRank 원문 열기">원문 <svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li><li class="">
    <button disabled data-wait class="stub" data-show="9" aria-label="9주차 대부 모임표와 퀴즈"><i>09</i>
    <span><b>대부</b></span>
    </button>
-   <a class="companion" href="https://www.genrank.com/ko-kr/e/%EB%8C%80%EB%B6%80" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="대부 GenRank 원문 열기"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li><li class="cut-in">
+   <a class="companion" href="https://www.genrank.com/ko-kr/e/%EB%8C%80%EB%B6%80" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="대부 GenRank 원문 열기">원문 <svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li><li class="cut-in">
    <button disabled data-wait class="stub" data-show="10" aria-label="10주차 노팅힐 모임표와 퀴즈"><i>10</i>
    <span><del>암호레스 페루스</del><b>노팅힐</b></span>
    <small>교체</small></button>
-   <a class="companion" href="https://www.genrank.com/ko-kr/e/%EB%85%B8%ED%8C%85%ED%9E%90" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="노팅힐 GenRank 원문 열기"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li></ol>
+   <a class="companion" href="https://www.genrank.com/ko-kr/e/%EB%85%B8%ED%8C%85%ED%9E%90" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="노팅힐 GenRank 원문 열기">원문 <svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li></ol>
  <div class="pc-switch"><span>남길 작품 조합 <b>1/4</b></span>
  <button disabled data-wait data-do="variant">다른 조합 <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 5v6h6M4 11a8.2 8.2 0 1 1 1 6"/></svg></button></div>
  <div class="pc-rip"></div>
  <div class="pc-actions"><button disabled data-wait class="pc-fill" data-do="share"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 15V3m-5 5 5-5 5 5M5 11H4v10h16V11h-1"/></svg> 모임표 보내기</button><button disabled data-wait class="pc-outline" data-do="date"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 5h16v16H4ZM8 3v4m8-4v4M4 10h16"/></svg> 달력에 담기</button></div>
  <div class="pc-links"><button disabled data-wait data-do="open">주차별 퀴즈 열기</button><button disabled data-wait data-do="print">종이 입장권 인쇄</button></div>
+ <button disabled data-wait class="plan-keep" data-do="save"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 5h16v16H4ZM8 3v4m8-4v4M4 10h16"/></svg> 내 상영표 보관 · 매주 입장권 이어 보기</button>
+ <div class="bill-sources"><a class="" href="https://www.genrank.com/ko-kr/c/content-film" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">출처 GenRank.com</a> · 2026.11.29~12.20 시작 4주 · 제목 옆 원문은 각 영화의 자료예요.</div>
  </section></div>
 </div>
 <div id="study"><section class="pc-stories" id="evidence" aria-label="편성의 근거">
@@ -103,10 +111,29 @@
  <aside><div class="pc-slug"><i></i>다음 모임에서</div><h2>상영표가 퀴즈가<br>되는 순간.</h2>
  <p>이번 주 입장권을 넘기면 오늘 영화와 한 답변에 나온 작품을 맞히는 퀴즈가 열려요. 시청을 마치고 각자의 답을 비교해 보세요.</p>
  <button disabled data-wait class="pc-fill" data-show="1">첫 주 퀴즈 열기 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
- <a href="play.html#today">혼자 풀 땐 매일 다른 한 편 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></aside></section></div>
+ <a href="play.html#today">혼자 풀 땐 매일 다른 한 편 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></aside></section><section class="pc-stories source-notes" id="duet-study" aria-label="두 표의 관찰 기록">
+ <article><div class="pc-slug"><i></i>영사실 노트 <span></span>02</div>
+ <h2>언급이 가장 많으면,<br>두 표에 더 자주 겹칠까?</h2>
+ <p><a class="film-src" href="https://www.genrank.com/ko-kr/c/content-film" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">영화 80편</a> 중 두 편을 고르는 경우는 3,160쌍. 각 영화와 같은 답변에 나온 작품을 모아 두 목록을 겹쳤더니, 공통 작품이 한 편뿐인 경우가 444쌍이었어요.</p>
+ <p>한쪽 목록에 후보가 하나뿐인 경우를 빼니 439쌍. 두 단서가 서로 함께 나온 경우도 빼니 <b>433쌍</b>이 남았습니다.</p>
+ <table><caption>언급 1위와 공통 작품 횟수 1위 비교</caption>
+ <thead><tr><th scope="col">작품 원문 ↗</th><th scope="col">언급</th><th scope="col">정답</th><th scope="col">유지¹</th></tr></thead>
+ <tbody><tr><th scope="row"><a class="film-src" href="https://www.genrank.com/ko-kr/e/%EC%84%BC%EA%B3%BC-%EC%B9%98%ED%9E%88%EB%A1%9C%EC%9D%98-%ED%96%89%EB%B0%A9%EB%B6%88%EB%AA%85" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">센과 치히로의 행방불명</a></th><td>96회</td><td>24쌍</td><td>3쌍</td></tr><tr><th scope="row"><a class="film-src" href="https://www.genrank.com/ko-kr/e/%ED%99%94%EC%96%91%EC%97%B0%ED%99%94" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">화양연화</a></th><td>53회</td><td>120쌍</td><td>70쌍</td></tr></tbody></table>
+ <p class="pc-source">¹ 433쌍을 고정한 채 한 번뿐인 연결을 지우면 119쌍에 같은 정답이 남아요. 정답 영화는 20편에서 8편으로 줄어듭니다. 두 영화의 유지 비율은 각각 3/24, 70/120입니다. 한 번의 언급이 여러 문제에 쓰일 수 있어요.</p>
+ <div class="pc-studyacts"><button disabled data-wait class="pc-outline" data-do="unmask">20편 모두 보기 <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button><button disabled data-wait class="pc-text" data-do="auditCsv">433쌍 근거표 저장 ↓</button></div>
+ </article>
+ <aside><div class="pc-slug"><i></i>한 장씩 살펴보기</div>
+ <h2><a class="film-src" href="https://www.genrank.com/ko-kr/e/%EB%8F%99%EA%B2%BD-%EC%9D%B4%EC%95%BC%EA%B8%B0" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">동경 이야기</a><br>그리고 <a class="film-src" href="https://www.genrank.com/ko-kr/e/%ED%8C%8C%EB%AC%98" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">파묘</a></h2>
+ <p>첫 영화와 함께 나온 29편. 두 번째 영화와 함께 나온 14편. 양쪽에 다 있는 한 편을 찾아보세요.</p>
+ <a class="read-half" href="#half/2026-12-20/2074/a">두 장 맞춰 보기 <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+ <details><summary>이 문제의 정답과 질문 원문</summary><p>정답은 <a class="film-src" href="https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%83%9D%EC%B6%A9" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">기생충</a>.</p><ul class="two-proofs"><li><div><b>A</b> <a class="" href="https://www.genrank.com/ko-kr/e/%EB%8F%99%EA%B2%BD-%EC%9D%B4%EC%95%BC%EA%B8%B0" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">동경 이야기</a> × <a class="" href="https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%83%9D%EC%B6%A9" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">기생충</a>  <strong><a class="film-src" href="https://www.genrank.com/ko-kr/e/%EB%8F%99%EA%B2%BD-%EC%9D%B4%EC%95%BC%EA%B8%B0" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">함께 3회 ↗</a></strong></div>
+ <p>12.20 시작 주 사례 · <a class="" href="https://www.genrank.com/ko-kr/q/greatest-films-all-time-ko" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">역대 최고의 영화는? (1회) ↗</a></p></li><li><div><b>B</b> <a class="" href="https://www.genrank.com/ko-kr/e/%ED%8C%8C%EB%AC%98" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">파묘</a> × <a class="" href="https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%83%9D%EC%B6%A9" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">기생충</a>  <strong><a class="film-src" href="https://www.genrank.com/ko-kr/e/%ED%8C%8C%EB%AC%98" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">함께 16회 ↗</a></strong></div>
+ <p>12.20 시작 주 사례 · <a class="" href="https://www.genrank.com/ko-kr/q/film-korean-best-general" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">천만 관객 넘은 한국 영화 뭐 있어? (4회) ↗</a></p></li></ul></details>
+ <p class="pc-source"><a class="" href="https://www.genrank.com/ko-kr/c/content-film" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">출처 GenRank.com</a> · 2026.11.29~12.20 시작 4주 · 한국 지수<br>두 영화씩 따로 관찰했습니다. 세 편이 한꺼번에 나왔는지, 관객이 실제로 좋아하는지는 알 수 없습니다.</p>
+ </aside></section></div>
 </main>
 <footer><div class="foot-top"><span>사이표 · 80석 작은 영화관</span><span><a href="play.html#lights">80석 퍼즐</a><a href="program/#questions">질문별 영화</a><a href="credits/">제작과 출처</a></span></div>
-<button disabled data-wait class="pc-health" data-do="health">자료를 불러오는 중</button></footer>
+<button disabled data-wait class="pc-health" data-do="health" id="pcHealth">자료를 불러오는 중</button></footer>
 <dialog id="pcDialog" aria-labelledby="pcHead"><div class="pc-dhead"><h2 tabindex="-1" id="pcHead"></h2><button aria-label="닫기" data-do="close"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div id="pcBody"></div></dialog>
 <div id="printCuts"></div><div id="pcNote" role="status" aria-live="polite"></div>
 <script src="assets/qr.js" defer></script><script type="module" src="assets/office.mjs"></script>

@@ -7,7 +7,7 @@ const chevron=ico('right',16)
 export const tag=(h,k,opts='')=>ext(ref('e',h.films.get(k).slug),h.name(k),opts)
 export const chair=(h,k)=>'ABCDEFGH'[Math.floor(h.pos.get(k)/10)]+(h.pos.get(k)%10+1)
 export const when=(d,year=false)=>(year?d.slice(0,4)+'.':'')+d.slice(5,10).replace('-','.')+' '+weekday(d)
-export const qr=href=>`<div class="pass-qr" data-qr="${esc(href)}" aria-label="이 상영표를 여는 QR"></div>`
+export const qr=(href,label='이 상영표를 여는 QR')=>`<div class="pass-qr" data-qr="${esc(href)}" aria-label="${esc(label)}"></div>`
 export const ticketLabel=(when,n)=>when?when.slice(5,10).replace('-','.'):'W'+two(n)
 export function sourceLine(h,data,k){
  return `<p class="pc-source">${stamp(data,true)}${k?' · '+tag(h,k)+' 원문':''}</p>`
@@ -35,7 +35,7 @@ export function billList(h,result,slot,{draft=[],locked=[],showWeek=0,guest=fals
    <button class="stub" data-show="${i+1}" aria-label="${i+1}주차 ${esc(h.name(k))} 모임표와 퀴즈${mark?', 관람 도장 있음':''}"><i>${mark?'✓':two(i+1)}</i>${ts?`<time datetime="${ts[i]}">${ticketLabel(ts[i])}</time>`:''}
    <span>${changed?`<del>${esc(h.name(old))}</del>`:''}<b>${esc(h.name(k))}</b></span>
    ${isPinned?pin(true):changed||append?`<small>${changed?'교체':'추가'}</small>`:''}</button>
-   ${tag(h,k,'companion').replace('>'+esc(h.name(k))+'</a>',` aria-label="${esc(h.name(k))} GenRank 원문 열기">${ico('out',15)}</a>`)}</li>`
+   ${tag(h,k,'companion').replace('>'+esc(h.name(k))+'</a>',` aria-label="${esc(h.name(k))} GenRank 원문 열기">원문 ${ico('out',12)}</a>`)}</li>`
  }).join('')}</ol>`
 }
 export function resultSheet(c,s,o){
@@ -53,6 +53,8 @@ export function resultSheet(c,s,o){
  <div class="pc-rip"></div>
  <div class="pc-actions"><button class="pc-fill" data-do="share">${ico('share',17)} 모임표 보내기</button><button class="pc-outline" data-do="date">${ico('cal',17)} 달력에 담기</button></div>
  <div class="pc-links"><button data-do="open">주차별 퀴즈 열기</button><button data-do="print">종이 입장권 인쇄</button></div>
+ <button class="plan-keep" data-do="save">${ico('cal',16)} 내 상영표 보관 · 매주 입장권 이어 보기</button>
+ <div class="bill-sources">${stamp(c.data,true)} · 제목 옆 원문은 각 영화의 자료예요.</div>
  </section>`
 }
 export function mainStage(c,s,o){
@@ -70,13 +72,13 @@ export function mainStage(c,s,o){
  return `<div class="pc-spread"><section class="pc-left" id="plan" aria-label="영화 모임 편성">
  <div class="pc-slug"><i></i>영화 모임 편성실<span></span>주 1회</div>
  <h1 tabindex="-1">${title}</h1>
- <p class="pc-lede">열 명이 한 편씩 추천했다면, 매주 함께 볼 상영표를 짜세요. ${ext(ref('c',data.category),'GenRank.com')}에서 같은 AI 답변에 나온 영화까지 한 자리씩, 80석을 켭니다.</p>
+ <p class="pc-lede">열 명의 추천작으로 매주 한 편씩 볼 상영표를 짜세요. ${ext(ref('c',data.category),'GenRank.com 영화 80편')}을 한 자리씩, 같은 AI 답변에 나온 영화까지 켜요.</p>
  <div class="pc-control"><div class="pc-controltop"><b>몇 주 동안 만날까요?</b><button data-do="proof">왜 최소 ${min.length}주? ${ico('out',14)}</button></div>
  ${filmstrip(options,picked)}<div class="pc-nudge" role="status">${note}</div></div>
  <div class="pc-original"><div class="pc-who"><span>${corner}</span><button data-do="pick">우리 열 편 고르기 ${chevron}</button></div>
  ${stage(h,s.draft,choice.result,s.peek)}
  <div class="pc-fade"><button data-do="before" aria-pressed="${s.peek}">${s.peek?'편성한 80석 켜기':'원안 '+original.count+'석 보기'}</button><button data-do="ban">${s.ban?'제외 영화 변경':'한 편 제외하기'}</button></div></div>
- ${sourceLine(h,data)}
+ <div class="source-control">${sourceLine(h,data)}<button data-do="trace">자료 상태·복구 ${chevron}</button></div>
  <p class="pc-jump"><a href="#bill">상영표 ${n}편 보기 ${ico('down',17)}</a><button data-do="share">모임표 보내기 ${ico('share',16)}</button></p>
  </section>${resultSheet(c,s,o)}</div>`
 }
@@ -103,7 +105,7 @@ export function dataRow(c,k,b,reverse=false){
  const edge=h.link(k,b)
  if(!edge)return ''
  const q=prompts.get(edge.example?.slug)
- return `<li>${tag(h,reverse?k:b)}<strong>같이 ${edge.n}회</strong>${q?`<p>12.20 시작 주 · ${ext(ref('q',q.slug),q.text)} (${edge.example.count}회)</p>`:''}</li>`
+ return `<li>${tag(h,reverse?k:b)}<strong>${ext(ref('e',h.films.get(reverse?k:b).slug),'같이 '+edge.n+'회 ↗')}</strong>${q?`<p>${c.data.week.slice(5).replace('-','.')} 시작 주 · ${ext(ref('q',q.slug),q.text)} (${edge.example.count}회)</p>`:''}</li>`
 }
 export function showPanel(c,order,i,mark,picked=null){
  const {h,data}=c,{result,slot}=order,k=result[i],date=weeks(slot,result.length)[i]
@@ -111,14 +113,15 @@ export function showPanel(c,order,i,mark,picked=null){
  const action=mark?'도장 지우기':'관람 도장 찍기'
  return `<section class="admit" id="playCard">
  <div class="pc-tops"><b>ADMIT ONE · ${two(i+1)} / ${two(result.length)}</b><span>${monthDay(date)} (${weekday(date)}) ${date.slice(11)}</span></div>
- <h2>${tag(h,k)}</h2><p class="pc-source">한국 시각 · 영화 제목을 누르면 집계 원문이 열립니다.</p>
+ <h2>${tag(h,k)}</h2><p class="pc-source">한국 시각 · ${ext(ref('e',h.films.get(k).slug),'이 영화의 GenRank 원문 ↗')}</p>
  <div class="pc-rip"></div>
  ${a?`<h3>같은 AI 답변에 이 영화와 함께 나온 한 편은?</h3>
  <div class="after-options">${a.options.map((choice,j)=>`<button data-answer="${choice}" aria-pressed="${choice===picked}" ${won?'disabled':''}><i>${'ABC'[j]}</i>${esc(h.name(choice))}</button>`).join('')}</div>
  <div class="after-msg" role="status">${!picked?'세 보기 중 한 편만 함께 언급됐습니다.':!won?'〈'+esc(h.name(picked))+'〉 선택. 두 영화가 함께 나온 기록은 없어요. 다시 골라 보세요.':
  `<b>맞았어요!</b> 네 주 동안 같은 답변에 ${a.pair.n}번 등장했어요.<ul class="data-list">${dataRow(c,k,a.answer)}</ul><p>이 두 편을 함께 소개한다면, 어떤 장면부터 얘기하고 싶나요?</p>`}</div>`:''}
  ${sourceLine(h,data)}
- <div class="pc-actions"><button data-do="mark" class="pc-outline" aria-pressed="${mark}">${action}</button>
+ ${mark?`<p class="stamp-note">관람 도장을 찍었어요. ${i+1<result.length?when(weeks(slot,result.length)[i+1])+'에 '+tag(h,result[i+1])+' 입장권으로 이어집니다.':'이 상영표의 마지막 주입니다.'}</p>`:''}
+ <div class="pc-actions"><button data-do="mark"  class="pc-outline" aria-pressed="${mark}">${action}</button>
  <button class="pc-fill" data-do="next">${i===result.length-1?'첫 주로 돌아가기':'다음 주 입장권'} ${chevron}</button></div>
  <div class="pc-links"><button data-do="shareNight">이 입장권 보내기</button><button data-do="return">상영표 보기</button></div>
  </section>`

@@ -1,4 +1,8 @@
-import {loadEdition,statusMessages} from './loader.mjs'
+import {fromShelf,addBill,myBookings} from './shelf.mjs'
+import {ticketDesk} from './ticket-desk.mjs'
+import {issueLine,traceHTML,previewService} from './availability.mjs'
+import {resumeNight} from './together.mjs'
+import {loadEdition} from './loader.mjs'
 import {club,suggest,firstNight,weeks,guestWeek,validSlot,pass,readPass,bulletin,two,findFilms,parseList} from './club.mjs'
 import {mainStage,billList,stage,pin,sourceLine,chair,when,showPanel,tag,dataRow,qr} from './booth-view.mjs'
 import {esc,ico,stamp} from './common.mjs'
@@ -23,9 +27,8 @@ const status=(kind)=>{
   root.hidden=true;front.setAttribute('aria-busy','false')
   return
  }
- const retry=kind!=='slow'?'<button data-reload>다시 불러오기</button> · ':''
  root.hidden=false
- root.innerHTML=`<b>${esc(statusMessages[kind])}</b> ${retry}<a href="program/">저장된 영화 목록</a>${kind==='slow'?'':'<p>아래는 저장된 예시입니다. 자료가 확인되기 전에는 상영표를 만들지 않습니다.</p>'}`
+ root.innerHTML=issueLine(kind)
  if(kind!=='slow'){
   front.setAttribute('aria-busy','false')
   document.body.dataset.failed=kind
@@ -43,7 +46,7 @@ function fillQR(where=document){
   if(!window.qrcode){el.innerHTML='<small>주소 링크를 사용하세요.</small>';continue}
   try{
    const q=window.qrcode(0,'M')
-   q.addData(el.dataset.qr);q.make();el.innerHTML=q.createSvgTag(5,20,'상영표','사이표')
+   q.addData(el.dataset.qr);q.make();el.innerHTML=q.createSvgTag(5,20,el.getAttribute('aria-label')||'상영표','사이표')
   }catch{el.innerHTML='<small>주소 링크를 사용하세요.</small>'}
  }
 }
@@ -58,23 +61,17 @@ function init(data){
  const c=club(data),{h}=c,star=document.body.dataset.star
  if(!h.pos.has(star))throw Error('다른 편성')
  const storeKey='saipyo:programme:1'
- const saved=new Map()
- let last='',privateOnly=false
- try{
-   const v=JSON.parse(localStorage.getItem(storeKey)||'null')
-   if(v?.edition===h.week&&Array.isArray(v.bills)){
-    for(const item of v.bills.slice(-8)){
-     const r=readPass(h,item?.key)
-     if(!r||r.index||!Array.isArray(item?.marks))continue
-     const ok=item.marks.filter(i=>Number.isInteger(i)&&i>=1&&i<=r.result.length)
-     saved.set(item.key,[...new Set(ok)])
-     last=item.key
-    }
-   }
- }catch{privateOnly=true}
+ let saved=new Map(),last='',privateOnly=false
+ function loadShelf(){
+  try{
+   saved=fromShelf(h,JSON.parse(localStorage.getItem(storeKey)||'null'))
+   last=[...saved.keys()].at(-1)||''
+  }catch{privateOnly=true}
+ }
+ loadShelf()
  const remember=(key,marks)=>{
-  saved.delete(key);saved.set(key,marks);last=key
-  if(saved.size>8)saved.delete(saved.keys().next().value)
+  addBill(saved,key,marks)
+  last=key
   try{
    localStorage.setItem(storeKey,JSON.stringify({edition:h.week,bills:[...saved].map(([key,marks])=>({key,marks}))}));privateOnly=false
   }catch{privateOnly=true}
@@ -83,7 +80,14 @@ function init(data){
  const resume=()=>{
   const el=$('resume'),p=readPass(h,last)
   el.hidden=!p||!!guest
-  if(!el.hidden)el.innerHTML=`<a href="${last}">내 상영표 · ${when(p.slot)}부터 ${p.result.length}주 <b>도장 ${saved.get(last).length}장</b> ${ico('right',16)}</a>`
+  if(el.hidden){el.replaceChildren();return}
+  const next=resumeNight(p,saved.get(last)),k=p.result[next.index-1]
+  const link=pass(h,p.result,p.slot,next.index)
+  const status=next.done?'마지막 도장까지 모두 모았어요':next.kind+' · '+when(next.when)+' '+next.when.slice(11)+' · '+next.index+'주차'
+  el.innerHTML=`<span class="continue-caption">${status}</span><b>${k?tag(h,k):'완주'} · 도장 ${next.seen}/${p.result.length}</b>
+   <a class="open-night" href="${link}">${next.done?'다시 보기':'입장권 이어 보기'} ${ico('right',16)}</a>
+   ${next.done?'':`<a href="${last}">전체 상영표</a>`}
+   ${saved.size>1?`<button class="shelf-open" data-do="shelf">보관함 ${saved.size} ${ico('right',14)}</button>`:''}`
  }
  const defaults=()=>({draft:c.slate.slice(),locked:[],ban:null,span:0,variant:0,slot:firstNight(),peek:false})
  let s=defaults(),o,guest=null,order=null,index=0,edit=null,questions=new Map()
@@ -105,6 +109,21 @@ function init(data){
  const keyOf=r=>pass(h,r.result,r.slot)
  const clicked=(r,i)=>base+pass(h,r.result,r.slot,i)
  const checked=r=>saved.get(keyOf(r))||[]
+ const demo=previewService(data)
+ function bring(k){
+  if(!h.pos.has(k))return
+  edit={draft:s.draft.slice(),locked:s.locked.slice(),ban:s.ban}
+  if(edit.ban===k){
+   pop('제외한 영화예요',`<p class="pc-copy">이번에 뺀 작품은 ${tag(h,k)}입니다. 제외 설정을 바꾸려면 먼저 편성실에서 확인하세요.</p><button data-do="ban" class="pc-fill">제외 영화 확인</button>`);return
+  }
+  if(edit.draft.includes(k)){
+   if(!edit.locked.includes(k))edit.locked.push(k)
+   drawPick(edit.draft.indexOf(k));note('고정할 작품을 확인하고 편성해 주세요.');return
+  }
+  const list=edit.draft.map((old,i)=>`<li><button ${edit.locked.includes(old)?'disabled':''} data-bring="${k}" data-replace-at="${i}">${two(i+1)}　${esc(h.name(old))}<span>${edit.locked.includes(old)?'고정 중':'바꾸기 →'}</span></button></li>`).join('')
+  pop('추천작 한 자리 바꾸기',`<p class="pc-copy">추가할 영화는 ${tag(h,k)}. 어느 작품과 자리를 바꿀까요? 다음 화면에서 편성을 확정하기 전까지는 원래 상영표가 유지돼요.</p><ol class="bring-list">${list}</ol><button data-do="pick" class="pc-text">열 편 편집에서 고정 풀기</button>`)
+ }
+ const desk=ticketDesk(c,{base,pop,note,bring,resume})
  let observed=null
  async function stress(){
   const view=chosen().result
@@ -153,7 +172,8 @@ function init(data){
     <h3>영화 ${h.N}편 · 같은 답변에 나온 ${count}쌍</h3>
     <p class="pc-copy">네 주의 동시 언급을 사용합니다. 마지막 주의 질문 ${data.checked}개를 확인했습니다. 그중 이 목록의 두 작품 이상이 한 답변에 나온 질문은 ${data.prompts.length}개예요.</p>
     ${sourceLine(h,data)}
-    <div class="pc-links"><a href="program/">영화와 질문별 기록</a><a href="projection/">왜 열 주일까?</a></div>
+    ${traceHTML()}
+   <div class="pc-links"><a href="program/">영화와 질문별 기록</a><a href="projection/">왜 열 주일까?</a></div>
     <section class="pc-healthsection"><h3>상영표가 안 바뀐다면</h3>
      <ol><li><b>느린 응답</b>　1.4초가 지나면 먼저 읽을 수 있는 예시를 안내합니다.</li>
      <li><b>빈 결과</b>　영화나 연결이 하나도 없으면 영화 목록을 따로 열 수 있습니다.</li>
@@ -187,16 +207,20 @@ function init(data){
    note('다른 판이거나 손상된 모임표예요. 보내신 분에게 새 주소를 요청해 주세요.')
   }
   $('study').hidden=!!guest
+  desk.route(req,guest)
   resume()
   if(guest){
    renderGuest()
    if(guest.index)show(guest.index)
-  }else if(!o||!$('plan'))draw()
+  }else{
+   if(!o||!$('plan'))draw()
+   if(req==='#data')healthDialog()
+  }
  }
  function update({reset=false,focus='',top=false}={}){
   if(modal.open)modal.close()
   if(reset){s.variant=0;s.span=0}
-  if(guest){history.replaceState(null,'',base);guest=null;$('study').hidden=false}
+  if(guest){history.replaceState(null,'',base);guest=null;$('study').hidden=false;desk.route('',false)}
   draw(focus)
   if(top)focusTop()
   resume()
@@ -334,7 +358,7 @@ function init(data){
    ${sourceLine(h,data,k)}<div class="pc-actions"><button class="pc-outline" data-do="seats">좌석표로</button><a class="pc-fill" href="film/${k}/">영화별 기록</a></div>`)
  }
  function guide(){
-  pop('영화 모임 편성실',`<p class="pc-copy">열 명이 한 편씩 추천한 뒤, 다음 모임 날짜를 정하기 전에 쓰는 상영 달력입니다. 제목 열 편과 모임 기간을 고르고 영화 이야기의 폭을 넓혀 보세요.</p>
+  pop('영화 모임 편성실',`<p class="pc-copy">열 명이 한 편씩 추천한 뒤, 다음 모임 날짜를 정하기 전에 쓰는 상영 달력입니다. 표 두 장으로 오늘의 영화를 먼저 찾아보거나 바로 모임 기간을 정하세요. 상영표를 보관하면 다음 주에는 아직 도장을 찍지 않은 입장권부터 열립니다.</p>
    <ol class="pc-steps"><li><b>우리 열 편</b>을 눌러 예시를 바꾸세요. 꼭 지킬 추천작은 고정하고, 볼 수 없는 작품 하나를 상영 후보에서 뺄 수 있습니다.</li><li><b>80편이 한 자리씩</b> 차지합니다. 고른 영화와 한 AI 답변에 함께 나온 영화의 자리까지 켜집니다. 한 칸만 건너가며, 횟수가 많아도 한 자리입니다.</li>
    <li><b>한 주에 한 편</b>입니다. 더 늘려도 남기는 추천작 수가 늘지 않는 기간은 생략합니다. 원래 선택 중 유지할 묶음을 바꿔 보세요.</li>
    <li><b>달력 파일 또는 모임표 주소</b>를 건네세요. 매주 입장권에 퀴즈가 한 문제씩 있습니다. 관람 도장과 보관한 표는 이 기기에서만 보입니다.</li></ol>
@@ -345,6 +369,14 @@ function init(data){
   const el=e.target.closest('button')
   if(!el||el.disabled)return
   const d=el.dataset
+  if(d.demo){await demo(d.demo);return}
+  if(d.bring){
+   const i=Number(d.replaceAt)
+   if(!edit||!h.pos.has(d.bring)||!edit.draft[i]||edit.draft.includes(d.bring)||edit.locked.includes(edit.draft[i])||d.bring===edit.ban)return
+   edit.draft[i]=d.bring;edit.locked.push(d.bring);drawPick(i)
+   note('새 작품을 고정했어요. 편성 버튼으로 확정해 주세요.');return
+  }
+  if(await desk.action(d))return
   if(d.span){
     s.span=+d.span;s.variant=0
     draw('[data-span="'+s.span+'"]')
@@ -390,7 +422,7 @@ function init(data){
   switch(d.do){
    case 'close':modal.close();break
    case 'guide':guide();break
-   case 'health':healthDialog();break
+   case 'trace':case 'health':healthDialog();break
    case 'stress':await stress();break
    case 'pick':editPicks();break
    case 'pickBack':drawPick();break
@@ -451,11 +483,12 @@ function init(data){
     window.addEventListener('afterprint',()=>document.body.classList.remove('printing'),{once:true})
     window.print()
     break
+   case 'shelf':pop('내 영화 모임 보관함',myBookings(c,saved,privateOnly));break
    case 'save':{
     const r=chosen();remember(keyOf(r),checked(r))
     const message=privateOnly?'기기 저장이 꺼져 있어 이 창에만 보관했어요.':'이 기기에 보관했어요. 첫 화면에서 다시 열 수 있어요.'
     if(modal.open&&$('shareNote'))$('shareNote').textContent=message
-    else note(message)
+    else{note(message);if(!guest){$('resume').scrollIntoView({block:'start'});$('resume').querySelector('a.open-night')?.focus({preventScroll:true})}}
     break
    }
    case 'copy':case 'copyText':{
@@ -476,7 +509,19 @@ function init(data){
   if(modal.open)pop('이어서 할 수 있어요','<p class="pc-copy">요청을 마치지 못했어요. 창을 닫고 다른 선택을 해 주세요. 상영표는 유지됩니다.</p>')
   else note('요청을 마치지 못했어요. 다른 조건으로 시도해 주세요.')
  })})
+ window.addEventListener('storage',e=>{
+  if(e.key!==storeKey&&e.key!==null)return
+  if(privateOnly)return
+  loadShelf()
+  resume()
+  if(guest&&!modal.open)renderGuest()
+ })
  window.addEventListener('hashchange',router)
+ modal.addEventListener('close',()=>{
+  if(!modal.open && (location.hash.startsWith('#half/') || location.hash==='#data')){
+   history.replaceState(null,'',base)
+  }
+ })
  modal.addEventListener('click',e=>{
    if(e.target!==modal)return
    const box=modal.getBoundingClientRect()
