@@ -1,0 +1,271 @@
+import {boxOffice,filterKeys,pickUrl,sharedState,matchTitle} from './two-windows.mjs'
+import {ico,selectors,panel} from './filmcut-view.mjs'
+import {isoKST} from './house.mjs'
+import {startAt,calendar,slotKo} from './pair.mjs'
+import {esc} from './common.mjs'
+import {followTicket} from './return-window.mjs'
+import {meet} from './table-talk.mjs'
+let updateComparison
+const $=id=>document.getElementById(id)
+const message=$('announce'),dialog=$('booth'),area=$('bodycut'),title=$('subtitle')
+const notice=$('notice'),storename='saipyo-screened-v1'
+let box,selected,state,lastMessage,returnTo,day,dealNo,slot,locally=true
+const safeLocal=(e,alt)=>{
+ try{return e()}catch{locally=false;return alt}
+}
+function say(t,hold=false){
+ clearTimeout(lastMessage);message.textContent=t
+ if(!hold)lastMessage=setTimeout(()=>{message.textContent=''},5100)
+}
+const localFilms=()=>filterKeys(safeLocal(()=>JSON.parse(localStorage.getItem(storename)||'[]'),[]),box.films)
+const saveSeen=()=>{
+ locally=true
+ safeLocal(()=>localStorage.setItem(storename,JSON.stringify(state.off)),false)
+}
+function open(name,html,focus='subtitle'){
+ if(!dialog.open)returnTo=document.activeElement
+ title.textContent=name;area.innerHTML=html
+ if(!dialog.open)dialog.showModal()
+ area.scrollTop=0
+ $(focus)?.focus({preventScroll:true})
+}
+function close(){
+ if(dialog.open)dialog.close()
+}
+dialog.addEventListener('close',()=>{
+ if(!dialog.open)area.replaceChildren()
+ if(returnTo?.isConnected)returnTo.focus({preventScroll:true})
+})
+const label=k=>esc(box.films.get(k).title)
+function dateCheck(){
+ const next=isoKST()
+ if(next===day)return
+ day=next
+ if(state){say('오늘의 두 편이 바뀌었어요. 고른 영화는 그대로예요.');refreshShelf()}
+}
+function refreshShelf(){
+ $('savedCount').textContent=String(state.off.length)
+ const k=state.off[0]
+ $('return').innerHTML=(k?`<button data-act="continue" data-key="${k}">지난번 〈${label(k)}〉에서 이어가기 ${ico('arrow',15)}</button>`:'')+
+   (!locally?' 이 창에만 저장돼요.':'')
+}
+function paint(focus=''){
+ $('picks').innerHTML=selectors(box,state)
+ const {main,facts,row,n}=panel(box,state)
+ $('right').innerHTML=main;$('dataProofs').innerHTML=facts
+ selected=row?.k||null
+ updateComparison??=followTicket(box,$('new-issue'),$('issue-note'))
+ updateComparison({a:state.a,b:state.b,k:selected})
+ refreshShelf()
+ $('inbox').hidden=!state.incoming
+ $('inbox').innerHTML=state.incoming?'받은 표 그대로예요. 내가 본 영화도 보여요. <button data-act="mine">내 목록 적용</button>':''
+ const q=focus?document.querySelector(focus):null
+ if(q){
+  q.focus({preventScroll:true})
+  const list=q.closest('.clist')
+  if(list && list.scrollHeight>list.clientHeight){
+   const t=q.getBoundingClientRect(),p=list.getBoundingClientRect()
+   if(t.top<p.top || t.bottom>p.bottom)list.scrollTop+=t.top-p.top-(p.height-t.height)/2
+  }
+ }
+ return n
+}
+const tiny=(key)=>key==='a'?'b':'a'
+const nextDeal=(r,range=4)=>{
+ Object.assign(state,{a:r.a,b:r.b,k:null,range,incoming:false})
+ dealNo=box.reels.findIndex(d=>d.a===r.a&&d.b===r.b)
+}
+function cleanLocation(){
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search)
+}
+function showDaily(today=true){
+ day=isoKST()
+ const current=box.daily(day)
+ const idx=dealNo<0?box.reels.indexOf(current):dealNo
+ nextDeal(today?current:box.reels[(idx+1)%box.reels.length])
+ paint()
+ say((today?'오늘의 두 편. ':'다른 두 편. ')+box.films.get(state.a).title+' · '+box.films.get(state.b).title)
+}
+function studioChoices(side){
+ const fixed=state[tiny(side)],choices=box.options(fixed,state.incoming?[]:state.off)
+ const labelA=side.toUpperCase()
+ open(labelA+' 영화 고르기',`<div class="search-panel">
+ <label for="find">먼저 고른 영화 · 〈${label(fixed)}〉</label>
+ <input type="search" id="find" autocomplete="off" autocapitalize="off" aria-label="${labelA}에 넣을 영화 제목이나 초성" placeholder="영화 제목이나 초성 입력" maxlength="60">
+ <div class="filter"><label><input type="checkbox" id="alone"> 한 주에 딱 한 편 남기기</label><span id="qty" role="status"></span></div></div>
+ <div id="results" class="results"></div>
+ <p class="howmany">한 주 · 4주 순으로 볼 수 있는 공통 후보 수예요. 0편이면 다른 단서를 선택할 수 있어요.</p>`,'find')
+ function list(){
+  const term=$('find').value
+  const duplicate=term.trim()&&matchTitle(box.films.get(fixed).title,term)
+  const rows=choices.filter(r=>matchTitle(box.films.get(r.other).title,term)&&(!$('alone').checked||r.short===1))
+  $('qty').textContent=rows.length+'편'
+  $('results').innerHTML=rows.map(({other:k,short:one,long:many})=>`<button type="button" data-act="choose" data-side="${side}" data-key="${k}" aria-pressed="${state[side]===k}"><b>${label(k)}</b><small>1주 ${one} · 4주 ${many}</small></button>`).join('')||
+    `<p class="nothing">${duplicate?'다른 쪽에서 고른 영화예요. 〈'+label(fixed)+'〉 말고 한 편 더 골라 주세요.':$('alone').checked?'조건에 맞는 영화가 없어요. 한 편만 남기기 체크를 풀어 보세요.':'80편 중 일치하는 영화가 없어요. 제목 일부나 초성으로 찾아보세요.'}</p><button type="button" data-act="clear">목록 다시 보기</button>`
+ }
+ $('find').addEventListener('input',list)
+ $('alone').addEventListener('change',list)
+ list()
+}
+function changeFilm(side,k){
+ if(!['a','b'].includes(side)||!box.films.has(k)||state[tiny(side)]===k)return
+ close();cleanLocation()
+ const former=state[tiny(side)]
+ const z=box.resolve(former,k,state.off)
+ Object.assign(state,{[side]:k,k:null,incoming:false,range:4})
+ dealNo=box.reels.findIndex(t=>t.a===state.a&&t.b===state.b)
+ paint('[data-side="'+side+'"]')
+ say(z.visibleLong.length?(state.off.length?'본 영화 제외 · ':'')+'4주 '+z.visibleLong.length+'편, 한 주 '+z.visibleShort.length+'편이 남아요.':'공통 후보가 없어요. 다른 조합을 골라 보세요.')
+}
+function showShelf(){
+ const html=state.off.map(k=>`<li><b>${label(k)}</b><div><button data-act="continue" data-key="${k}">여기서 이어 보기</button><button data-act="restore" data-key="${k}">표시 해제</button></div></li>`).join('')
+ open('본 영화 '+state.off.length+'편',`<div class="record"><p>${locally?'이 브라우저에만 저장해요.':'저장 공간이 꺼져 이 창에만 남아요.'} 상대에게 보내는 링크에 들어가지 않아요. ‘여기서 이어 보기’를 누르면 본 영화를 첫 단서로 두고 새로운 후보가 있는 두 번째 단서를 골라 드려요.</p>
+ <ul>${html||'<li>아직 본 영화가 없어요.</li>'}</ul>
+ <button type="button" class="primary" data-act="close">현재 표로 돌아가기</button></div>`)
+}
+function resume(k){
+ const alt=box.options(k,state.off).find(r=>r.short===1&&r.other!==state.b&&!state.off.includes(r.other))
+         ||box.options(k,state.off).find(r=>r.long>0)
+ if(!alt){say('이 영화와 이어지는 다른 후보가 없어요. 다른 작품에서 시작해 주세요.');if(dialog.open)$('subtitle').textContent='이 작품에서 더 이을 영화가 없어요';return}
+ close();cleanLocation();nextDeal({a:k,b:alt.other},alt.short===1?1:4);paint('[data-act="shift"]')
+ say('지난번에 본 영화를 A에 두었어요. B는 바꿀 수 있어요.')
+}
+function stamp(){
+ if(!selected)return
+ const key=selected,undo=state.off.includes(key)
+ state.off=undo?state.off.filter(k=>k!==key):[key,...state.off]
+ state.incoming=false;state.k=null
+ cleanLocation()
+ saveSeen()
+ paint('[data-act="shift"]')
+ say((undo?'본 표시를 풀었어요. ':'후보에서 뺐어요. ')+box.films.get(key).title+(locally?'':' · 창을 닫으면 사라져요.'))
+}
+const privatePreview=()=>['localhost','127.0.0.1',''].includes(location.hostname)
+function ticket(){
+ if(!selected)return
+ const url=new URL(location.href)
+ url.search='';url.hash=pickUrl(box,state.a,state.b,state.range,selected)
+ const local=privatePreview()
+ const row=box.films.get(selected)
+ const msg='우리 둘 사이에 〈'+row.title+'〉가 남았어요. 같이 볼까요?'
+ const qr=typeof window.qrcode==='function'?window.qrcode(0,'M'):null
+ let graphic=''
+ if(qr&&!local){
+  qr.addData(url.href);qr.make()
+  graphic=qr.createSvgTag({cellSize:3,margin:12,scalable:true})
+ }
+ slot=slot||startAt()
+ open('우리의 입장권',`<div class="pass-view"><section class="pass-stub">
+ <div><span>사이표 · 2인</span><span>${box.edition.week} 기록</span></div>
+ <p>${label(state.a)} <i>×</i> ${label(state.b)}</p>
+ <h3>${label(selected)}</h3><p>${state.range===4?'네 주':'마지막 한 주'}에서 함께 고른 영화</p>
+ ${graphic?'<div class="qr" aria-label="같은 표를 여는 QR">'+graphic+'</div>':''}</section>
+ <p class="note">${local?'기기 안에서 시험하는 표예요. 이 주소는 다른 기기에서 열리지 않아요.':'주소에는 고른 세 작품 번호와 집계 기간만 담겨요. 보내기 전에 주소를 받을 사람을 확인하세요.'} 관람권과 예매 기능은 제공하지 않아요.</p>
+ <div class="send-actions"><button class="primary" data-act="copy">${ico('share')} ${local?'이 기기용 주소 복사':'표 주소 복사'}</button>${!local&&typeof navigator.share==='function'?'<button class="outline" data-act="send">공유</button>':''}
+ <button type="button" class="outline" data-act="print">인쇄</button></div>
+ <p id="copied" role="status"></p>
+ <input id="address" readonly aria-label="이 입장권 주소" value="${esc(url.href)}" hidden>
+ <label class="date" for="night">달력에 넣을 시각 · 한국 시간</label>
+ <input id="night" type="datetime-local" step="60" min="${isoKST()}T00:00" max="2099-12-31T23:59" value="${esc(slot)}">
+ <p class="note">시각은 내 달력 파일에만 담겨요. 상영 시간과 시청처는 따로 확인해 주세요.</p>
+ <button class="outline wider" data-act="date">${ico('download')} 달력 파일 받기</button>
+ <p role="status" id="timing"></p></div>`)
+ $('night').addEventListener('change',e=>{slot=e.target.value})
+ dialog.querySelector('[data-act="copy"]').onclick=async()=>{
+  const note=$('copied')
+  try{
+   if(!navigator.clipboard?.writeText)throw Error()
+   await navigator.clipboard.writeText(url.href)
+   note.textContent='표 주소를 복사했어요.'
+  }catch{
+   if($('address')){$('address').hidden=false;$('address').select();note.textContent='위 주소를 직접 복사해 주세요.'}
+  }
+ }
+ const send=dialog.querySelector('[data-act="send"]')
+ if(send)send.onclick=async()=>{try{await navigator.share({title:'사이표',text:msg,url:url.href})}catch(e){if(e.name!=='AbortError'&&$('copied'))$('copied').textContent='공유 대신 주소 복사를 이용해 주세요.'}}
+ dialog.querySelector('[data-act="date"]').onclick=()=>{
+  try{
+   const at=$('night').value
+   const ics=calendar(row.title,at,local?'':url.href)
+   if(!$('night').checkValidity()||Date.parse(at+':00+09:00')<=Date.now())throw Error()
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));a.download='saipyo-'+at.slice(0,10)+'.ics'
+   const handle=a.href
+   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(handle),12000)
+   $('timing').textContent=slotKo(at)+' · 파일을 달력 앱에서 여세요.'
+  }catch{$('timing').textContent='한국 시간으로 지금 이후의 날짜와 시각을 골라 주세요.';$('night').focus()}
+ }
+}
+function restoreRoute(){
+ if(location.hash==='#picks' && state.a)return
+ const token=sharedState(box,location.hash)
+ if(token)Object.assign(state,token,{incoming:true})
+ else if(location.hash&&location.hash!=='#picks')say('이 표의 작품이나 날짜를 찾을 수 없어 기본 두 편을 보여 드려요.',true)
+ if(!token){nextDeal({a:'f02',b:'f07'})}
+ paint()
+}
+function run(e){
+ const el=e.target.closest('button[data-act]')
+ if(!el||!box)return
+ const {act,side,key}=el.dataset
+ switch(act){
+  case 'shift':case 'wide':{
+   state.range=act==='wide'||state.range===1?4:1;state.k=null;cleanLocation()
+   const count=paint('[data-act="shift"]')
+   const live=$('cut-status')
+   live.textContent=state.range+'주에 '+count+'편.'+(selected?box.films.get(selected).title:'')
+   if(innerWidth<=750&&$('desk').getBoundingClientRect().top<0)$('desk').scrollIntoView({block:'start'})
+   break
+  }
+  case 'table':{
+   meet(box,{...state,k:selected},result=>{
+    cleanLocation()
+    Object.assign(state,result)
+    paint('[data-act="invite"]')
+    if(selected===result.k)ticket()
+    else say('영화 목록이 바뀌었어요. 두 편을 다시 확인해 주세요.',true)
+   })
+   break
+  }
+  case 'pick':studioChoices(side);break
+  case 'clear':$('find').value='';$('alone').checked=false;$('find').dispatchEvent(new Event('input'));$('find').focus();break
+  case 'choose':changeFilm(side,key);break
+  case 'movie':state.k=key;cleanLocation();paint('[data-act="movie"][data-key="'+key+'"]');$('cut-status').textContent=label(key)+' 선택';break
+  case 'mine':cleanLocation();state.incoming=false;paint();break
+  case 'next':case 'daily':cleanLocation();showDaily(act==='daily');break
+  case 'match':{const o=box.options(state.a,state.incoming?[]:state.off).find(x=>x.long>0);if(o)changeFilm('b',o.other);break}
+  case 'sources':{
+   const proof=$('dataProofs')
+   proof.focus({preventScroll:true});proof.scrollIntoView({block:'start'})
+   break
+  }
+  case 'continue':resume(key);break
+  case 'restore':state.off=state.off.filter(k=>k!==key);saveSeen();paint();showShelf();break
+  case 'seen':stamp();break
+  case 'shelf':showShelf();break
+  case 'invite':ticket();break
+  case 'print':window.print();break
+  case 'close':close();break
+ }
+}
+function launch(){
+ try{
+  const payload=JSON.parse($('cut-data').textContent)
+  box=boxOffice(payload.edition,payload.facts)
+  day=isoKST()
+  state={off:localFilms(),incoming:false}
+  restoreRoute()
+  clearTimeout(window.cutLag)
+  notice.hidden=true
+  document.documentElement.classList.add('ready')
+  for(const b of document.querySelectorAll('[data-wait]'))b.disabled=false
+  document.addEventListener('click',run)
+  window.addEventListener('hashchange',()=>{close();restoreRoute()})
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)dateCheck()})
+  setInterval(dateCheck,60000)
+  window.addEventListener('storage',e=>{if(e.key===storename&&!dialog.open){state.off=localFilms();paint()}})
+ }catch{
+  clearTimeout(window.cutLag)
+  notice.hidden=false;notice.textContent='영화 목록과 질문의 집계가 맞지 않아 조작을 멈췄어요. 새로고침하거나 아래에 인쇄된 예시를 읽어 주세요.'
+ }
+}
+launch()

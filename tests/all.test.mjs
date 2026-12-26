@@ -73,7 +73,7 @@ test('한국 시간 약속, 개행 주입 방지, 긴 한글은 75바이트 미�
 })
 test('공개 HTML 경로·링크·메타데이터·이미지 검사',()=>{
  const files=readdirSync(root,{recursive:true}).filter(f=>f.endsWith('index.html'))
- assert.equal(files.length,d.films.length+d.prompts.length+(d.week==='2026-12-20'&&d.films.length===80?4:3))
+ assert.equal(files.length,d.films.length+d.prompts.length+(d.week==='2026-12-20'&&d.films.length===80?5:3))
  const unique=new Set()
  for(const f of files){
   const page=load(join(root,f))
