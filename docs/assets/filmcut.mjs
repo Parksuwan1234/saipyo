@@ -7,7 +7,9 @@ import {startAt,calendar,slotKo} from './pair.mjs'
 import {esc} from './common.mjs'
 import {followTicket} from './return-window.mjs'
 import {meet} from './table-talk.mjs'
-let updateComparison
+import {nightDesk,nextNightButton} from './nights-desk.mjs'
+import {optionsForTwo,readNights} from './two-nights.mjs'
+let updateComparison,nights
 const $=id=>document.getElementById(id)
 const message=$('announce'),dialog=$('booth'),area=$('bodycut'),title=$('subtitle')
 const notice=$('notice'),storename='saipyo-screened-v1'
@@ -46,6 +48,7 @@ function dateCheck(){
  if(state){say('오늘의 두 편이 바뀌었어요. 고른 영화는 그대로예요.');refreshShelf()}
 }
 function refreshShelf(){
+ nextNightButton(box)
  $('savedCount').textContent=String(state.off.length)
  const k=state.off[0]
  $('return').innerHTML=(k?`<button data-act="continue" data-key="${k}">지난번 〈${label(k)}〉에서 이어가기 ${ico('arrow',15)}</button>`:'')+
@@ -90,24 +93,29 @@ function showDaily(today=true){
  say((today?'오늘의 두 편. ':'다른 두 편. ')+box.films.get(state.a).title+' · '+box.films.get(state.b).title)
 }
 function studioChoices(side){
- const fixed=state[tiny(side)],choices=box.options(fixed,state.incoming?[]:state.off)
+ const fixed=state[tiny(side)]
+ // Picking a new title leaves a shared invitation and restores the local shelf.
+ const choices=box.options(fixed,state.off).map(r=>({...r,nights:r.long?0:optionsForTwo(box,fixed,r.other,state.off).length}))
  const labelA=side.toUpperCase()
  open(labelA+' 영화 고르기',`<div class="search-panel">
  <label for="find">먼저 고른 영화 · 〈${label(fixed)}〉</label>
  <input type="search" id="find" autocomplete="off" autocapitalize="off" aria-label="${labelA}에 넣을 영화 제목이나 초성" placeholder="영화 제목이나 초성 입력" maxlength="60">
- <div class="filter"><label><input type="checkbox" id="alone"> 한 주에 딱 한 편 남기기</label><span id="qty" role="status"></span></div></div>
+ <div class="filter"><label><input type="checkbox" id="alone"> 1주 딱 한 편</label><label><input type="checkbox" id="duo"> 두 밤만</label><span id="qty" role="status"></span></div></div>
  <div id="results" class="results"></div>
- <p class="howmany">한 주 · 4주 순으로 볼 수 있는 공통 후보 수예요. 0편이면 다른 단서를 선택할 수 있어요.</p>`,'find')
+ <p class="howmany">1주와 4주는 두 영화에 공통으로 나온 다른 영화 수예요. ‘두 밤’은 하루에 한 편씩 이틀에 걸쳐 볼 수 있는 조합 수예요.</p>`,'find')
  function list(){
   const term=$('find').value
   const duplicate=term.trim()&&matchTitle(box.films.get(fixed).title,term)
-  const rows=choices.filter(r=>matchTitle(box.films.get(r.other).title,term)&&(!$('alone').checked||r.short===1))
+  const rows=choices.filter(r=>matchTitle(box.films.get(r.other).title,term)&&(!$('alone').checked||r.short===1)&&(!$('duo').checked||r.nights>0))
   $('qty').textContent=rows.length+'편'
-  $('results').innerHTML=rows.map(({other:k,short:one,long:many})=>`<button type="button" data-act="choose" data-side="${side}" data-key="${k}" aria-pressed="${state[side]===k}"><b>${label(k)}</b><small>1주 ${one} · 4주 ${many}</small></button>`).join('')||
-    `<p class="nothing">${duplicate?'다른 쪽에서 고른 영화예요. 〈'+label(fixed)+'〉 말고 한 편 더 골라 주세요.':$('alone').checked?'조건에 맞는 영화가 없어요. 한 편만 남기기 체크를 풀어 보세요.':'80편 중 일치하는 영화가 없어요. 제목 일부나 초성으로 찾아보세요.'}</p><button type="button" data-act="clear">목록 다시 보기</button>`
+  $('results').innerHTML=rows.map(({other:k,short:one,long:many,nights})=>`<button type="button" data-act="choose" data-side="${side}" data-key="${k}" aria-pressed="${state[side]===k}"><b>${label(k)}</b><small>${nights?'두 밤 · '+nights+'가지':'1주 '+one+' · 4주 '+many}</small></button>`).join('')||
+    `<p class="nothing">${duplicate?'다른 쪽에서 고른 영화예요. 〈'+label(fixed)+'〉 말고 한 편 더 골라 주세요.':$('duo').checked?'두 밤으로 이어지는 영화가 없어요. 두 밤만 체크를 풀어 보세요.':$('alone').checked?'조건에 맞는 영화가 없어요. 1주 딱 한 편 체크를 풀어 보세요.':'80편 중 일치하는 영화가 없어요. 제목 일부나 초성으로 찾아보세요.'}</p><button type="button" data-act="clear">목록 다시 보기</button>`
  }
  $('find').addEventListener('input',list)
- $('alone').addEventListener('change',list)
+ for(const [id,other] of [['alone','duo'],['duo','alone']])$(id).addEventListener('change',()=>{
+  if($(id).checked)$(other).checked=false
+  list()
+ })
  list()
 }
 function changeFilm(side,k){
@@ -118,7 +126,10 @@ function changeFilm(side,k){
  Object.assign(state,{[side]:k,k:null,incoming:false,range:4})
  dealNo=box.reels.findIndex(t=>t.a===state.a&&t.b===state.b)
  paint('[data-side="'+side+'"]')
- say(z.visibleLong.length?(state.off.length?'본 영화 제외 · ':'')+'4주 '+z.visibleLong.length+'편, 한 주 '+z.visibleShort.length+'편이 남아요.':'공통 후보가 없어요. 다른 조합을 골라 보세요.')
+ if(!z.long.length&&optionsForTwo(box,state.a,state.b,state.off).length){
+  $('cut-status').textContent='공통 후보가 없어 두 밤 상영표를 준비했어요.'
+  if(innerWidth<=750)$('desk').scrollIntoView({block:'center'})
+ }else say(z.visibleLong.length?(state.off.length?'본 영화 제외 · ':'')+'4주 '+z.visibleLong.length+'편, 한 주 '+z.visibleShort.length+'편이 남아요.':'지금 조건에 함께 볼 한 편이 없어요.')
 }
 function showShelf(){
  const html=state.off.map(k=>`<li><b>${label(k)}</b><div><button data-act="continue" data-key="${k}">여기서 이어 보기</button><button data-act="restore" data-key="${k}">표시 해제</button></div></li>`).join('')
@@ -225,6 +236,12 @@ async function saveExperiment(){
  }
 }
 function restoreRoute(){
+ const pair=readNights(box,location.hash)
+ if(pair){
+  nextDeal(pair,4);paint()
+  nights.fromHash(location.hash)
+  return
+ }
  const exp=lensState(box,location.hash)
  if(exp){
   nextDeal(exp.row,1)
@@ -287,12 +304,34 @@ function run(e){
    break
   }
   case 'pick':studioChoices(side);break
-  case 'clear':$('find').value='';$('alone').checked=false;$('find').dispatchEvent(new Event('input'));$('find').focus();break
+  case 'clear':$('find').value='';$('duo').checked=$('alone').checked=false;$('find').dispatchEvent(new Event('input'));$('find').focus();break
   case 'choose':changeFilm(side,key);break
-  case 'movie':state.k=key;cleanLocation();paint('[data-act="movie"][data-key="'+key+'"]');$('cut-status').textContent=label(key)+' 선택';break
+  case 'unfold':{
+   const expanded=el.getAttribute('aria-expanded')==='true'
+   el.setAttribute('aria-expanded',String(!expanded))
+   const list=$('cut-choices')
+   list.classList.toggle('unfolded',!expanded)
+   el.textContent=expanded?'후보 '+list.childElementCount+'편 펼치기':'목록 접기'
+   break
+  }
+  case 'movie':{
+   const mobile=window.matchMedia('(max-width:750px)').matches
+   state.k=key;cleanLocation()
+   paint(mobile?'[data-act="unfold"]':'[data-act="movie"][data-key="'+key+'"]')
+   $('cut-status').textContent=box.films.get(key).title+' 선택'
+   if(mobile&&$('desk').getBoundingClientRect().top<0)$('desk').scrollIntoView({block:'start'})
+   break
+  }
   case 'mine':cleanLocation();state.incoming=false;paint();break
   case 'next':case 'daily':cleanLocation();showDaily(act==='daily');break
   case 'match':{const o=box.options(state.a,state.incoming?[]:state.off).find(x=>x.long>0);if(o)changeFilm('b',o.other);break}
+  case 'compare':{
+   const trigger=$('new-issue')
+   trigger.focus({preventScroll:true})
+   trigger.scrollIntoView({block:'center'})
+   trigger.click()
+   break
+  }
   case 'sources':{
    const proof=$('dataProofs')
    proof.focus({preventScroll:true});proof.scrollIntoView({block:'start'})
@@ -313,6 +352,7 @@ function launch(){
   box=boxOffice(payload.edition,payload.facts)
   day=isoKST()
   state={off:localFilms(),incoming:false}
+  nights=nightDesk(box,{dialog,open,local:privatePreview(),current:()=>state})
   restoreRoute()
   clearTimeout(window.cutLag)
   notice.hidden=true

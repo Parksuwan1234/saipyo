@@ -55,7 +55,7 @@ export const checkWords={
  error:'새 자료를 불러오지 못했어요. 원래 표는 그대로예요.',
  damaged:'새 자료의 형식이나 영화 번호가 맞지 않아 비교하지 않았어요.',
  stale:'받은 자료가 이 표보다 오래돼 비교하지 않았어요.',
- empty:'비교할 영화 또는 연결이 비어 있어요. 0편으로 세지 않았어요.',
+ empty:'비교할 자료가 비어 있어요. 원래 표는 그대로예요. 나중에 다시 시도해 주세요.',
  timeout:'확인 시간이 지났어요. 연결이 안정되면 다시 눌러 주세요.'
 }
 export async function inspectEdition(fixed,notify,options={}){
@@ -67,6 +67,7 @@ export async function inspectEdition(fixed,notify,options={}){
  let code='error'
  try{
   const response=await get(new URL('./recent.json',import.meta.url),{signal:ctrl.signal,cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer'})
+  if(response.status===204)throw Error('empty')
   if(!response.ok)throw Error('error')
   code='damaged'
   const result=readWindow(fixed,await response.json())

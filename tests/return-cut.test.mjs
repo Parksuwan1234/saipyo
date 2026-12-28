@@ -73,6 +73,7 @@ test('확인 요청에 선택과 식별자를 넣지 않으며 지연과 실패�
   assert.deepEqual(seen,['loading',...expected])
  }
  await check(fetchPacket({week:base.week}),['ready'])
+ await check(async()=>({ok:true,status:204}),['empty'])
  await check(fetchPacket(null),['damaged'])
  await check(fetchPacket({week:'2026-11-29'}),['stale'])
  await check(fetchPacket({...packet,window:{...fake,links:[]}}),['empty'])
@@ -98,4 +99,30 @@ test('늦은 응답이 이전 선택으로 돌아가지 않고 재확인 시에�
  assert.equal(requests,1)
  assert.equal(result.innerHTML,reprint(box,readWindow(base,packet),other))
  show(pick);assert.equal(result.innerHTML,reprint(box,readWindow(base,packet),pick))
+})
+
+test('빈 응답과 통신 장애를 거쳐 복구한 뒤에는 지금 선택한 영화로 비교한다',async t=>{
+ let retry,calls=0
+ const signal=new Set()
+ const button={addEventListener:(type,fn)=>{if(type==='click')retry=fn},
+  setAttribute:key=>signal.add(key),removeAttribute:key=>signal.delete(key)}
+ const area={}
+ const queue=[async()=>({ok:true,status:204}),async()=>{throw Error('network')},async()=>({ok:true,json:async()=>packet})]
+ t.mock.method(globalThis,'fetch',()=>queue[calls++]())
+ const show=followTicket(box,button,area)
+ show(pick)
+ await retry()
+ assert.match(area.textContent,/비어/)
+ assert.equal(button.textContent,'다시 시도')
+ assert.equal(signal.size,0)
+ await retry()
+ assert.match(area.textContent,/불러오지 못/)
+ assert.equal(button.textContent,'다시 시도')
+ const other={...pick,k:box.resolve('f02','f07').long[1].k}
+ show(other)
+ await retry()
+ assert.equal(calls,3)
+ assert.equal(signal.size,0)
+ assert.equal(button.textContent,'다시 확인')
+ assert.equal(area.innerHTML,reprint(box,readWindow(base,packet),other))
 })

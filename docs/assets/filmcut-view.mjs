@@ -1,5 +1,7 @@
 import {headline,trialButton,sampleLinks,watchLinks} from './question-view.mjs'
 import {esc,ref,ext} from './common.mjs'
+import {optionsForTwo} from './two-nights.mjs'
+import {doubleFace,nightsExample} from './nights-view.mjs'
 const ico=(name,size=18)=>{
  const d={arrow:'M4 12h16M13 5l7 7-7 7',swap:'M3 7h16l-4-4M21 17H5l4 4',close:'M5 5l14 14M19 5L5 19',clap:'M3 10h18v11H3zM3 10L2 5l17-3 1 5zM7 4l-2 5m7-6-2 5m7-6-2 5',download:'M12 2v14M6 10l6 6 6-6M4 18v3h16v-3',next:'M8 5l7 7-7 7',swapdown:'M4 5h10M4 12h15M4 19h10M20 16v6m-3-3h6',share:'M3 11v9h18v-9M12 15V2m-5 5 5-5 5 5',entry:'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4ZM15 8v2m0 4v2',save:'M6 3h12v18l-6-4-6 4z',again:'M4 11a8 8 0 1 1 2 7M4 5v6h6',tick:'M4 12l5 5L20 6'}[name]
  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="${d}"/></svg>`
@@ -69,6 +71,12 @@ export function ticketFace(box,s){
  const hidden=raw-n
  const tip=t=>`<button type="button" data-act="${t[0]}" class="paper-link">${t[1]} ${ico('arrow',15)}</button>`
  if(!row){
+  if(!one&&!raw){
+   const allRoutes=optionsForTwo(box,s.a,s.b)
+   const rows=allRoutes.filter(r=>s.incoming||!s.off.includes(r.x)&&!s.off.includes(r.y))
+   if(rows.length)return {row:null,n,raw,z,night:true,inside:doubleFace(box,rows,allRoutes.length)}
+   if(allRoutes.length)return {row:null,n,raw,z,inside:'<div class="void"><b>본 영화를 빼면 두 밤이 이어지지 않아요.</b><p>다른 두 영화를 고르거나 본 영화 표시를 확인하세요.</p>'+tip(['shelf','본 영화 관리'])+'</div>'}
+  }
   const fixed=box.options(s.a,s.off).find(x=>x.long>0)
   const alt=one&&z.visibleLong.length
   const why=hidden?'후보를 모두 봤어요':one?'이 한 주엔 겹치지 않아요':'사이에 놓을 한 편이 없어요'
@@ -80,13 +88,14 @@ export function ticketFace(box,s){
  const chips=list.map((v,i)=>`<span class="split-card"><button type="button" data-act="movie" data-key="${v.k}" aria-pressed="${row.k===v.k}" class="sliver"><i>${pad(i+1)}</i>${name(box,v.k)}</button><a href="${esc(ref('e',box.films.get(v.k).slug))}" aria-label="${name(box,v.k)} · GenRank 원문" title="${name(box,v.k)} 원문" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">↗</a></span>`).join('')
  const note=hidden?' · 본 영화 '+hidden+'편 제외':''
  const label=one&&z.long.length>1&&isSolo&&raw===1?'한 주에도 남은 한 편':isSolo?'한 편이 남았어요':'눌러서 한 편 고르기'
- return {row,n,raw,z,inside:`<div class="pickline"><b>${label}</b><span>${n}편${note}</span></div>
- <div class="clist ${isSolo?'mono':''}">${isSolo?`<button type="button" class="selected-only" data-act="sources"><span>${title}</span><i>근거 ${ico('next',13)}</i></button>`:chips}</div>`}
+ const peek=isSolo?'':`<div class="phone-pick"><small>공통 ${n}편 중 선택${note}</small><b>${direct(box,row.k)}</b><button type="button" aria-controls="cut-choices" aria-expanded="false" data-act="unfold">후보 ${n}편 펼치기</button></div>`
+ return {row,n,raw,z,inside:`<div class="pickline"><b>${label}</b><span>${n}편${note}</span></div>${peek}
+ <div id="cut-choices" class="clist ${isSolo?'mono':''}">${isSolo?`<button type="button" class="selected-only" data-act="sources"><span>${title}</span><i>근거 ${ico('next',13)}</i></button>`:chips}</div>`}
 }
 export function panel(box,s){
- const {row,n,z,inside}=ticketFace(box,s),one=s.range===1
+ const {row,n,z,inside,night}=ticketFace(box,s),one=s.range===1
  const next=one?'4주 전체로 돌아가기':z.visibleShort.length?'마지막 한 주만 비추기':'남은 한 주 보기 · 0편'
- const operator=`<div class="stripbutton">
+ const operator=night?`<div class="stripbutton tw-strip-action"><button class="shift" type="button" data-nights="open" aria-haspopup="dialog">두 밤 상영표 만들기 ${ico('entry',20)}</button><p>두 영화의 순서와 날짜를 고를 수 있어요.</p></div>`:`<div class="stripbutton">
  ${!one&&z.visibleLong.length===0?'<button type="button" class="shift" data-act="next">다음 두 편 뽑기 '+ico('swap',19)+'</button>':`<button type="button" data-act="shift" class="shift ${one?'shift-back':''}" aria-controls="candidates">
  <i aria-hidden="true" class="lever"><i></i></i><b>${next}</b>${ico(one?'again':'arrow',19)}</button>`}
  <p>${src(box)} · ${box.edition.week.slice(0,4)}년 ${period(box,s.range)}<br>
@@ -98,13 +107,14 @@ export function panel(box,s){
  <button type="button" class="mark-seen" data-act="seen">${ico(notSeen?'again':'tick',17)} ${notSeen?'본 표시 해제':'봤어요'}</button></div>
  <button type="button" class="see-data" data-act="sources">A와 ${directCount(box,s.a,row.k,s.range)}회 · B와 ${directCount(box,s.b,row.k,s.range)}회 함께 나온 근거 ${ico('next',14)}</button></div>`
  const main=`<section class="projector ${one?'projecting':''}" id="desk" aria-labelledby="deskTitle">
- <div class="range-label"><b id="deskTitle">${one?'마지막 한 주':'네 주 전체'}</b>
- <span class="steps" aria-label="4주 공통 ${z.long.length}편, 마지막 한 주 공통 ${z.short.length}편"><b class="long"><small>4주</small>${z.long.length}편</b> ${ico('arrow',19)} <b class="short"><small>1주</small>${z.short.length}편</b></span></div>
+ <div class="range-label"><b id="deskTitle">${night?'두 밤으로 잇기':one?'마지막 한 주':'네 주 전체'}</b>
+ ${night?'<span class="tw-badge">4주 집계 · 첫날 + 둘째 날</span>':`<span class="steps" aria-label="4주 공통 ${z.long.length}편, 마지막 한 주 공통 ${z.short.length}편"><b class="long"><small>4주</small>${z.long.length}편</b> ${ico('arrow',19)} <b class="short"><small>1주</small>${z.short.length}편</b></span>`}</div>
  <div class="film"><div class="gates" aria-hidden="true"></div><div id="candidates">${inside}</div><div class="gates" aria-hidden="true"></div></div>
  ${operator}</section>${actions}
  <div class="cut-refs"><b>GenRank 원문</b>
  ${direct(box,s.a,'A · '+box.films.get(s.a).title)} ${direct(box,s.b,'B · '+box.films.get(s.b).title)}
- ${row?direct(box,row.k,'선택 · '+box.films.get(row.k).title):''}<span>${period(box,s.range)}</span></div>${sampleLinks(box,s,row)}`
+ ${row?direct(box,row.k,'선택 · '+box.films.get(row.k).title):''}<span>${period(box,s.range)}</span>
+ <button type="button" data-act="compare" class="jump-issue" aria-controls="issue-note">새 자료 확인 ↓</button></div>${sampleLinks(box,s,row)}`
  return {main,facts:row?factsPanel(box,s,row):`<section class="evidence">${study(box)}</section>`,row,n,z}
 }
 function directCount(box,a,k,range){return (range===1?box.week:box.all).link(a,k).n}
@@ -113,9 +123,12 @@ export function lead(){
 }
 export function buildFront(box,s){
  const {main,facts}=panel(box,s)
+ const two=nightsExample(box)
  return `<div class="stage"><section class="pitch" aria-label="두 작품 선택">
  <div id="inbox" hidden></div>
  <h1>너 한 편, 나 한 편.<br> <em>같이 볼 건?</em></h1>
+ <p class="two-prompt">A와 B를 눌러 각자 좋아하는 영화를 고르세요.</p>
+ <div id="tw-return"></div>
  <div id="picks" tabindex="-1">${selectors(box,s)}</div>
  <button type="button" class="table-entry" data-act="table" aria-haspopup="dialog">
  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -123,9 +136,11 @@ export function buildFront(box,s){
  <b>마주 앉기</b><small>한 화면에서 둘이 투표</small>${ico('arrow',19)}</button>
  <div class="round"><button type="button" data-act="daily">자정마다 새 두 편</button><i></i><button type="button" data-act="next">다른 두 편 ${ico('swap',16)}</button></div>
  <p id="return"></p><p class="msg" id="announce" role="status"></p>
- <div id="tryLens">${trialButton(box,s)}</div>
+ ${two.lead}
  </section>
  <div class="right" id="right">${main}</div></div>
+ ${two.story}
+ <div id="tryLens">${trialButton(box,s)}</div>
  ${headline(box)}
  <div class="below"><div id="dataProofs">${facts}</div>
  <aside><h2>다음 영화는요?</h2><p>‘어디서 볼까?’는 JustWatch의 국내 검색으로, 상영시간표는 네이버 검색으로 이어져요. 두 곳에 선택한 영화 제목만 전달해요. 동명 작품과 실제 시청 가능 여부는 검색 결과에서 확인하세요.</p><p>‘봤어요’를 누르면 다음에 같은 영화가 후보에 나와도 이 브라우저에선 건너뛰어요. 지난 영화 한 편을 A로 이어갈 수도 있어요.</p>
@@ -134,7 +149,7 @@ export function buildFront(box,s){
  <section class="follow-up" aria-labelledby="return-heading">
  <h3 id="return-heading">다음 주에도 두 영화가 이어질까?</h3>
  <p>같은 입장권을 다시 열고 두 시기의 4주치를 비교해 보세요. 새 자료가 나와도 받은 표는 그대로예요.</p>
- <button type="button" id="new-issue" aria-controls="issue-note">새 자료 확인</button>
+ <button type="button" id="new-issue" aria-controls="issue-note">발행본 비교하기</button>
  <div id="issue-note" role="status" aria-live="polite" aria-atomic="true"></div>
  <div class="help-note"><b>확인이 늦어지거나 실패하면</b>
  <p>1.4초가 지나면 기다리는 동안 원래 표를 쓸 수 있다고 알려 드려요. 10초가 지나면 확인을 멈춰요. 응답이 비거나 오류가 나도 전에 고른 영화는 그대로예요. 연결이 돌아오면 ‘다시 시도’를 눌러 주세요.</p></div>

@@ -2,6 +2,51 @@
 
 영화 볼 시간은 정했는데 한 명은 가족 영화, 한 명은 공포 영화를 보고 싶을 때 [사이표 상영실](https://parksuwan1234.github.io/saipyo/cut/)을 여세요. 한 편씩 고르면 두 작품과 각각 같은 AI 답변에 나온 세 번째 영화를 찾습니다. 어떻게 이어졌는지 원래 질문까지 본 뒤, 둘이 볼 영화를 입장권으로 보내고 달력에 넣을 수 있어요.
 
+[두 밤 예시로 시작](https://parksuwan1234.github.io/saipyo/cut/#two/2026-12-20/26198032/0) · [자료가 늦거나 비어 있으면](#자료가-늦거나-비어-있으면) · [출처와 사용 조건](https://parksuwan1234.github.io/saipyo/credits/)
+
+## 바로 실행
+
+Node.js 22.14 이상과 npm이 필요합니다. 저장소에 공개 집계가 들어 있어 실행·빌드·검사에 API 키가 필요 없습니다.
+
+```sh
+npm ci --ignore-scripts
+npm run build
+npm run check
+npm run preview
+```
+
+상영실은 `http://127.0.0.1:41863/cut/`, 두 장으로 푸는 퀴즈와 모임표는 `http://127.0.0.1:41863/`에서 엽니다. 생성된 `docs/` 폴더가 배포본입니다. 빌드를 생략해도 현재 공개본으로 미리볼 수 있습니다. 다른 곳에 배포할 때는 `SITE_URL`에 끝이 `/`인 HTTPS 주소를 지정하고 다시 빌드하세요.
+
+## 사용한 GenRank.com API 경로
+
+출처 [GenRank.com · 영화 및 시네마](https://www.genrank.com/ko-kr/c/content-film). [읽기 전용 수집기](lib/update.mjs)가 아래 다섯 경로에서 읽습니다. 한국 전국 지수 2026.11.29, 12.06, 12.13, 12.20 시작 주의 네 주 집계를 썼습니다.
+
+```text
+GET https://www.genrank.com/api/v2/runs?language=ko&weeks=5
+GET https://www.genrank.com/api/v2/categories?language=ko&q=영화&limit=100
+GET https://www.genrank.com/api/v2/categories/content-film/graph?language=ko&nodes=100&min_answers=1&domains=1
+GET https://www.genrank.com/api/v2/categories/content-film/questions?language=ko&limit=100
+GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko&week=2026-12-20
+```
+
+완료한 측정 주와 영화 분류를 확인하고, 같은 AI 답변에 나온 횟수로 80편 사이의 471쌍을 연결했습니다. **질문별 사례는 마지막 한 주만** 확인했습니다. 전국 활성 질문 49개 가운데 목록의 두 편 이상이 한 답변에 나온 41개는 질문별 페이지에서 볼 수 있습니다. 더 자주 언급됐다고 관객이 더 좋아한다는 뜻은 아닙니다.
+
+## 〈대부〉를 빼면 11가지, 〈화양연화〉를 빼면 0가지
+
+[매트릭스 × 무간도 상영표 열기](https://parksuwan1234.github.io/saipyo/cut/#two/2026-12-20/26198032/0)에서 **대부 빼기**를 누르세요. 다른 조합은 상영실의 A 또는 B를 눌러 **두 밤만**에 표시하면 찾을 수 있어요. 두 사람이 고른 제목은 그대로인데 두 밤에 걸쳐 볼 조합이 12가지에서 11가지로 줄어듭니다. **모두 다시 넣기**를 누르고 이번엔 **화양연화 빼기**를 눌러 보세요. 열두 가지가 다 사라집니다. 무엇과 무엇이 같이 빠졌는지 바로 아래에서 볼 수 있습니다.
+
+| 두 사람이 고른 영화와 두 밤의 첫 조합 | 네 주간 함께 나온 횟수 | 그중 마지막 주 |
+|---|---:|---:|
+| 매트릭스 → 대부 | 5 | 2 |
+| 대부 → 화양연화 | 5 | 1 |
+| 화양연화 → 무간도 | 30 | 8 |
+
+세 줄은 이웃한 두 편씩 따로 센 결과입니다. [GenRank.com 영화 자료](https://www.genrank.com/ko-kr/c/content-film)에서 2026년 11월 29일부터 12월 20일까지 시작한 네 주를 썼습니다. 실제 시청 이력이나 네 편이 한꺼번에 나온 횟수는 알 수 없습니다. **세 연결의 근거와 원문**을 열면 마지막 주의 해당 질문으로 갈 수 있습니다.
+
+- 영화 80편의 3,160쌍 중 1,607쌍에는 양쪽과 각각 함께 등장한 세 번째 영화가 없습니다. 이때만 서로 다른 작품 두 편을 사이에 넣어 봅니다. 1,148쌍은 이어지고 459쌍은 이어지지 않습니다.
+- 두 밤 조합이 하나인 쌍은 136개입니다. 두 가지 이상인 1,012쌍 중 556쌍에 모든 조합을 지나는 한 편이 있었습니다. 그 가운데 288쌍에서 그 한 편이 〈화양연화〉였습니다. [집계 코드](assets/two-nights.mjs)와 [7,781개 조합을 별도로 대조하는 검사](tests/two-nights.test.mjs)를 공개했습니다.
+- 두 사람이 어느 쪽을 먼저 볼지 정하면 **순서 바꾸기**로 맞추고 두 날짜를 달력 파일 하나에 담으세요. 다음에 볼 작품을 이 기기에 남겨 둘 수도 있습니다. 상영표 주소에는 두 사람이 고른 두 편, 사이에 넣은 두 편, 순서와 집계 주만 들어갑니다.
+
 ## 질문 한 장을 빼면, 영화도 사라질까?
 
 [7번방의 선물과 곤지암](https://parksuwan1234.github.io/saipyo/cut/#lens/2026-12-20/0207/0)은 12월 20일 시작 주에 〈파묘〉 한 편으로 이어졌습니다. [천만 관객](https://www.genrank.com/ko-kr/q/film-korean-best-general) 질문에서는 A와 세 번, [한국 공포영화](https://www.genrank.com/ko-kr/q/film-korean-best-general-4) 질문에서는 B와 두 번 함께 나왔습니다. 한 질문에 딸린 답변을 전부 빼면 연결 하나가 사라집니다. [반대로 극한직업과 멀홀랜드 드라이브](https://parksuwan1234.github.io/saipyo/cut/#lens/2026-12-20/1028/1)는 어떤 한 장을 빼도 〈기생충〉이 남습니다.
@@ -27,13 +72,13 @@
 
 ## 보고 싶은 영화를 바꿔 가며 고르기
 
-1. 처음 보이는 〈7번방의 선물〉은 그대로 두고 **B**를 눌러 〈노팅힐〉을 골라 보세요. 4주치 자료에서도 두 영화를 이어 주는 작품이 없습니다.
+1. 처음 보이는 〈7번방의 선물〉은 그대로 두고 **B**를 눌러 〈노팅힐〉을 골라 보세요. 두 사람과 겹치는 한 편이 없을 때 [〈살인의 추억〉과 〈자전거 도둑〉으로 이어지는 두 밤](https://parksuwan1234.github.io/saipyo/cut/#two/2026-12-20/02386415/0)이 열립니다.
 2. B만 다시 골라요. **ㄱㅈㅇ**을 치고 〈곤지암〉을 고르면 아홉 편이 나옵니다. **마지막 한 주만 비추기**를 누르면 [〈파묘〉 한 편](https://parksuwan1234.github.io/saipyo/cut/#pick/2026-12-20/0207/1/74)이 남습니다.
 3. **입장권 만들기**로 같은 결과를 나눠 보세요. 달력 파일은 한국 시간에 맞춰 만듭니다. 실제로 보려면 두 사람이 이용할 수 있는 상영관이나 서비스를 따로 확인하세요.
 
-| 두 편 사이가 비었을 때 | 한쪽만 바꿔 다시 찾기 | 마지막 한 주만 비춘 결과 |
-|---|---|---|
-| ![7번방의 선물과 노팅힐 사이에 공통 후보가 없는 화면](tests/screens/cut-empty.jpg) | ![초성으로 곤지암을 찾는 화면](tests/screens/cut-pick.jpg) | ![아홉 편 가운데 두 빛이 파묘 한 자리에서 만난 화면](tests/screens/cut-result.jpg) |
+| 한쪽만 바꿔 다시 찾기 | 마지막 한 주만 비춘 결과 |
+|---|---|
+| ![초성으로 곤지암을 찾는 화면](tests/screens/cut-pick.jpg) | ![아홉 편 가운데 두 빛이 파묘 한 자리에서 만난 화면](tests/screens/cut-result.jpg) |
 
 ## 왜 하필 〈파묘〉일까?
 
@@ -70,33 +115,6 @@
 **오늘은 한 문제, 이번 주는 한 편.** 한국 시각 자정마다 새 문제가 열립니다. 초대 주소는 날짜가 바뀌어도 같은 문제를 엽니다. 첫 스무 날의 정답은 모두 다른 영화입니다. 오늘 맞힌 작품은 수첩에 남고 모임표를 보관하면 첫 화면에서 도장을 찍지 않은 다음 입장권으로 이어집니다.
 
 [시연용 12주 초대장](https://parksuwan1234.github.io/saipyo/#show/2026-12-20/401178393836228019297746/202701091930/0) · [첫 주 입장권](https://parksuwan1234.github.io/saipyo/#show/2026-12-20/401178393836228019297746/202701091930/1) · [영화 80편과 질문](https://parksuwan1234.github.io/saipyo/program/)
-
-## 바로 실행
-
-Node.js 22.14 이상과 npm이 필요합니다. 저장소에 공개 집계가 들어 있어 실행·빌드·검사에 API 키가 필요 없습니다.
-
-```sh
-npm ci --ignore-scripts
-npm run build
-npm run check
-npm run preview
-```
-
-상영실은 `http://127.0.0.1:41863/cut/`, 두 장으로 푸는 퀴즈와 모임표는 `http://127.0.0.1:41863/`에서 엽니다. 생성된 `docs/` 폴더가 배포본입니다. 빌드를 생략해도 현재 공개본으로 미리볼 수 있습니다. 다른 곳에 배포할 때는 `SITE_URL`에 끝이 `/`인 HTTPS 주소를 지정하고 다시 빌드하세요.
-
-## 사용한 GenRank.com API 경로
-
-출처 [GenRank.com · 영화 및 시네마](https://www.genrank.com/ko-kr/c/content-film). [읽기 전용 수집기](lib/update.mjs)가 아래 다섯 경로에서 읽습니다. 한국 전국 지수 2026.11.29, 12.06, 12.13, 12.20 시작 주의 네 주 집계를 썼습니다.
-
-```text
-GET https://www.genrank.com/api/v2/runs?language=ko&weeks=5
-GET https://www.genrank.com/api/v2/categories?language=ko&q=영화&limit=100
-GET https://www.genrank.com/api/v2/categories/content-film/graph?language=ko&nodes=100&min_answers=1&domains=1
-GET https://www.genrank.com/api/v2/categories/content-film/questions?language=ko&limit=100
-GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko&week=2026-12-20
-```
-
-완료한 측정 주와 영화 분류를 확인하고, 같은 AI 답변에 나온 횟수로 80편 사이의 471쌍을 연결했습니다. **질문별 사례는 마지막 한 주만** 확인했습니다. 전국 활성 질문 49개 가운데 목록의 두 편 이상이 한 답변에 나온 41개는 질문별 페이지에서 볼 수 있습니다. 더 자주 언급됐다고 관객이 더 좋아한다는 뜻은 아닙니다.
 
 ## 겹치는 한 편은 어디서 왔나요?
 
@@ -167,6 +185,8 @@ GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko&week=202
 각 기간에서 추천작을 가장 많이 남기는 묶음만 표시합니다. 더 오래 모여도 하나도 더 지키지 못하는 선택은 뺍니다. **표의 마지막 열은 보존하는 제목 묶음 수**입니다. 새로 넣는 작품이나 상영 순서가 다른 모든 경우를 세지 않습니다. 묶음마다 완성 예시는 하나씩 제공합니다.
 
 ## 자료가 늦거나 비어 있으면
+
+상영실에서 **새 자료 확인 ↓**을 누르면 현재 선택을 유지하고 다음 발행본만 조회합니다. 공개 집계가 페이지에 들어 있어 이미 연 상영표는 계속 쓸 수 있습니다. 1.4초가 지나면 기다리는 동안 할 수 있는 일을 알리고 10초 후에는 조회를 중단합니다. 빈 응답(HTTP 204)과 비어 있는 집계, 연결 실패, 이전 날짜, 형식 오류를 구분합니다. ‘다시 시도’로 연결이 돌아오면 그동안 바꾼 영화가 기준이 됩니다. [확인 코드](assets/return-window.mjs) · [실패와 복구 검사](tests/return-cut.test.mjs)
 
 [화면 처리](assets/loader.mjs)와 [초기 구동 실패 대응](assets/doors.js)은 예시를 먼저 보여 주고, 검증이 끝난 뒤에만 계산 버튼을 엽니다. 실제 앱에 시험용 응답을 연결해 아래 화면을 확인했습니다.
 
