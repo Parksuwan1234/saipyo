@@ -1,3 +1,5 @@
+import {oneReport,lensHash,lensState} from './one-question.mjs'
+import {trialButton,trialView,watchLinks} from './question-view.mjs'
 import {boxOffice,filterKeys,pickUrl,sharedState,matchTitle} from './two-windows.mjs'
 import {ico,selectors,panel} from './filmcut-view.mjs'
 import {isoKST} from './house.mjs'
@@ -53,6 +55,7 @@ function paint(focus=''){
  $('picks').innerHTML=selectors(box,state)
  const {main,facts,row,n}=panel(box,state)
  $('right').innerHTML=main;$('dataProofs').innerHTML=facts
+ if($('tryLens'))$('tryLens').innerHTML=trialButton(box,state)
  selected=row?.k||null
  updateComparison??=followTicket(box,$('new-issue'),$('issue-note'))
  updateComparison({a:state.a,b:state.b,k:selected})
@@ -167,7 +170,8 @@ function ticket(){
  <input id="address" readonly aria-label="이 입장권 주소" value="${esc(url.href)}" hidden>
  <label class="date" for="night">달력에 넣을 시각 · 한국 시간</label>
  <input id="night" type="datetime-local" step="60" min="${isoKST()}T00:00" max="2099-12-31T23:59" value="${esc(slot)}">
- <p class="note">시각은 내 달력 파일에만 담겨요. 상영 시간과 시청처는 따로 확인해 주세요.</p>
+ <p class="note">시각은 내 달력 파일에만 담겨요. 관람 전 실제 제공 여부를 확인하세요.</p>
+ ${watchLinks(row.title)}
  <button class="outline wider" data-act="date">${ico('download')} 달력 파일 받기</button>
  <p role="status" id="timing"></p></div>`)
  $('night').addEventListener('change',e=>{slot=e.target.value})
@@ -195,7 +199,39 @@ function ticket(){
   }catch{$('timing').textContent='한국 시간으로 지금 이후의 날짜와 시각을 골라 주세요.';$('night').focus()}
  }
 }
+let trial
+function experiment(row,omit=null,focus='subtitle') {
+ if(!row)return
+ trial={row,omit}
+ open('질문 한 장 빼기',trialView(box,row,omit),focus)
+}
+function resetLensURL(){
+ if(location.hash.startsWith('#lens/'))cleanLocation()
+}
+dialog.addEventListener('close',()=>{if(!dialog.open){trial=null;resetLensURL()}})
+async function saveExperiment(){
+ if(!trial)return
+ const field=$('lens-status')
+ const url=new URL(location.href)
+ url.search=''
+ url.hash=lensHash(box,trial.row,trial.omit)
+ try{
+  await navigator.clipboard.writeText(url.href)
+  field.textContent=privatePreview()?'이 기기에서만 열리는 주소를 복사했어요.':'같은 두 영화와 질문을 여는 주소를 복사했어요.'
+ }catch{
+  const input=document.createElement('input')
+  input.readOnly=true;input.setAttribute('aria-label','이 실험 주소')
+  input.value=url.href;field.replaceChildren('아래 주소를 직접 복사하세요.',input);input.select()
+ }
+}
 function restoreRoute(){
+ const exp=lensState(box,location.hash)
+ if(exp){
+  nextDeal(exp.row,1)
+  paint()
+  experiment(exp.row,exp.omit)
+  return
+ }
  if(location.hash==='#picks' && state.a)return
  const token=sharedState(box,location.hash)
  if(token)Object.assign(state,token,{incoming:true})
@@ -208,6 +244,30 @@ function run(e){
  if(!el||!box)return
  const {act,side,key}=el.dataset
  switch(act){
+  case 'lens':experiment(oneReport(box).find(state.a,state.b));break
+  case 'survivors':experiment(oneReport(box).stable[0]);break
+  case 'lens-switch':{
+   if(!trial)return
+   const {stable}=oneReport(box)
+   const i=stable.findIndex(p=>p.a===trial.row.a&&p.b===trial.row.b||p.a===trial.row.b&&p.b===trial.row.a)
+   experiment(stable[(i+1)%stable.length])
+   break
+  }
+  case 'omit':{
+   if(!trial)return
+   const q=trial.row.prompts[Number(el.dataset.idx)]
+   if(q)experiment(trial.row,q===trial.omit?null:q,'remove-'+el.dataset.idx)
+   break
+  }
+  case 'lens-use':{
+   if(!trial)return
+   const row=trial.row
+   cleanLocation();close();nextDeal(row,1)
+   returnTo=$('picks')
+   paint('#picks');$('picks').scrollIntoView({block:'center'})
+   break
+  }
+  case 'lens-copy':saveExperiment();break
   case 'shift':case 'wide':{
    state.range=act==='wide'||state.range===1?4:1;state.k=null;cleanLocation()
    const count=paint('[data-act="shift"]')

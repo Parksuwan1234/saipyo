@@ -1,3 +1,4 @@
+import {headline,trialButton,sampleLinks,watchLinks} from './question-view.mjs'
 import {esc,ref,ext} from './common.mjs'
 const ico=(name,size=18)=>{
  const d={arrow:'M4 12h16M13 5l7 7-7 7',swap:'M3 7h16l-4-4M21 17H5l4 4',close:'M5 5l14 14M19 5L5 19',clap:'M3 10h18v11H3zM3 10L2 5l17-3 1 5zM7 4l-2 5m7-6-2 5m7-6-2 5',download:'M12 2v14M6 10l6 6 6-6M4 18v3h16v-3',next:'M8 5l7 7-7 7',swapdown:'M4 5h10M4 12h15M4 19h10M20 16v6m-3-3h6',share:'M3 11v9h18v-9M12 15V2m-5 5 5-5 5 5',entry:'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4ZM15 8v2m0 4v2',save:'M6 3h12v18l-6-4-6 4z',again:'M4 11a8 8 0 1 1 2 7M4 5v6h6',tick:'M4 12l5 5L20 6'}[name]
@@ -92,7 +93,7 @@ export function panel(box,s){
  ${one?'질문 '+box.facts.checked+'개에서 두 편씩 확인했어요.':'각 영화와 같은 AI 답변에 나온 영화만 모았어요.'}</p></div>`
  const notSeen=row&&s.off.includes(row.k)
  const actions=!row?'':`<div class="lastcall">
- <p>${n===1?'오늘 볼 영화':'선택한 영화'} <b>${direct(box,row.k)}</b></p>
+ <section class="take"><p>${n===1?'오늘 볼 영화':'선택한 영화'} <b>${direct(box,row.k)}</b></p>${watchLinks(box.films.get(row.k).title)}</section>
  <div><button type="button" class="invite" data-act="invite">${ico('entry',20)} 입장권 만들기</button>
  <button type="button" class="mark-seen" data-act="seen">${ico(notSeen?'again':'tick',17)} ${notSeen?'본 표시 해제':'봤어요'}</button></div>
  <button type="button" class="see-data" data-act="sources">A와 ${directCount(box,s.a,row.k,s.range)}회 · B와 ${directCount(box,s.b,row.k,s.range)}회 함께 나온 근거 ${ico('next',14)}</button></div>`
@@ -103,7 +104,7 @@ export function panel(box,s){
  ${operator}</section>${actions}
  <div class="cut-refs"><b>GenRank 원문</b>
  ${direct(box,s.a,'A · '+box.films.get(s.a).title)} ${direct(box,s.b,'B · '+box.films.get(s.b).title)}
- ${row?direct(box,row.k,'선택 · '+box.films.get(row.k).title):''}<span>${period(box,s.range)}</span></div>`
+ ${row?direct(box,row.k,'선택 · '+box.films.get(row.k).title):''}<span>${period(box,s.range)}</span></div>${sampleLinks(box,s,row)}`
  return {main,facts:row?factsPanel(box,s,row):`<section class="evidence">${study(box)}</section>`,row,n,z}
 }
 function directCount(box,a,k,range){return (range===1?box.week:box.all).link(a,k).n}
@@ -114,20 +115,20 @@ export function buildFront(box,s){
  const {main,facts}=panel(box,s)
  return `<div class="stage"><section class="pitch" aria-label="두 작품 선택">
  <div id="inbox" hidden></div>
- <p class="over">오늘 밤, 보고 싶은 영화가 서로 다를 때</p>
  <h1>너 한 편, 나 한 편.<br> <em>같이 볼 건?</em></h1>
- <p class="deck">A와 B를 눌러 각자 좋아하는 영화를 골라요.<br class="break"> 각 작품과 함께 언급된 공통 영화를 찾아봐요.</p>
  <div id="picks" tabindex="-1">${selectors(box,s)}</div>
  <button type="button" class="table-entry" data-act="table" aria-haspopup="dialog">
  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
  <rect x="7" y="2" width="18" height="28" rx="4"/><path d="M10 16h1m4 0h2m4 0h1M11 8l5 4 5-4M11 24l5-4 5 4"/></svg>
- <b>마주 앉기</b><small>폰 한 대를 사이에 두고 같이 골라요</small>${ico('arrow',19)}</button>
- <div class="round"><button type="button" data-act="daily">오늘의 두 편 · 매일 자정</button><i></i><button type="button" data-act="next">다른 두 편 ${ico('swap',16)}</button></div>
+ <b>마주 앉기</b><small>한 화면에서 둘이 투표</small>${ico('arrow',19)}</button>
+ <div class="round"><button type="button" data-act="daily">자정마다 새 두 편</button><i></i><button type="button" data-act="next">다른 두 편 ${ico('swap',16)}</button></div>
  <p id="return"></p><p class="msg" id="announce" role="status"></p>
+ <div id="tryLens">${trialButton(box,s)}</div>
  </section>
  <div class="right" id="right">${main}</div></div>
+ ${headline(box)}
  <div class="below"><div id="dataProofs">${facts}</div>
- <aside><h2>다음 영화는요?</h2><p>‘봤어요’를 누르면 다음에 같은 영화가 후보에 나와도 이 브라우저에선 건너뛰어요. 지난 영화 한 편을 A로 이어갈 수도 있어요.</p>
+ <aside><h2>다음 영화는요?</h2><p>‘어디서 볼까?’는 JustWatch의 국내 검색으로, 상영시간표는 네이버 검색으로 이어져요. 두 곳에 선택한 영화 제목만 전달해요. 동명 작품과 실제 시청 가능 여부는 검색 결과에서 확인하세요.</p><p>‘봤어요’를 누르면 다음에 같은 영화가 후보에 나와도 이 브라우저에선 건너뛰어요. 지난 영화 한 편을 A로 이어갈 수도 있어요.</p>
  <p>‘오늘의 두 편’은 한국 시각 자정에 바뀌어요. 영화 고르기가 끝나면 입장권을 보내거나 달력에 담아 보세요.</p>
  <a href="../#duet-study">두 장으로 푸는 반쪽 티켓 ${ico('arrow',16)}</a><a href="../program/">영화와 질문 원문 찾기 ${ico('arrow',16)}</a>
  <section class="follow-up" aria-labelledby="return-heading">
