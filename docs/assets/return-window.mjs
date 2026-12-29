@@ -33,7 +33,7 @@ const showTitles=(box,list)=>list.slice(0,3).map(i=>pairLabel(box,i)).join(' · 
 export function reprint(box,h,pick){
  const v=recompare(box,h,pick)
  const link=ext(ref('c',box.edition.category),'출처 GenRank.com')
- if(v.kind==='same')return `<p>현재 발행본은 ${esc(box.edition.week)} 시작 주까지예요. 다음 자료가 올라오면 이 표에서 다시 비교해 보세요.</p><small>${link} · 한국 전국</small>`
+ if(v.kind==='same')return `<p>사이표에 담긴 자료는 ${esc(box.edition.week)} 시작 주까지예요. 이 표보다 새 집계가 아직 반영되지 않았어요.</p><p>${ext(ref('c',box.edition.category),'출처 GenRank.com 최신 영화 지수 보기 ↗')}</p><small>새 집계가 반영되면 같은 입장권에서 이전 4주와 비교할 수 있어요.</small>`
  const period=`<small>${link} · 한국 전국<br>${box.edition.from} ~ ${box.edition.week} 시작 4주<br>${h.from} ~ ${h.week} 시작 4주</small>`
  if(v.kind==='unknown')return `<p>새 자료에 ${showTitles(box,v.missing)} 관측이 없어 이번 비교는 건너뜁니다.</p>${period}`
  let detail=''
@@ -50,7 +50,7 @@ export function reprint(box,h,pick){
   v.other.length?'<p>새 자료에 없는 원래 후보 '+v.other.length+'편은 양쪽에서 빼고 비교했어요.</p>':'',period].join('')
 }
 export const checkWords={
- loading:'다음 발행본을 확인하고 있어요.',
+ loading:'새로 반영된 집계가 있는지 확인하고 있어요.',
  slow:'확인이 길어지고 있어요. 원래 표는 지금도 쓸 수 있어요.',
  error:'새 자료를 불러오지 못했어요. 원래 표는 그대로예요.',
  damaged:'새 자료의 형식이나 영화 번호가 맞지 않아 비교하지 않았어요.',

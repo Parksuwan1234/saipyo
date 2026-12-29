@@ -1,6 +1,6 @@
 /* A double feature on two paper stubs. All counts remain text, never colour alone. */
 .stage .pitch h1{margin-bottom:10px}
-.cut-refs .jump-issue{min-height:34px;text-decoration:underline;text-underline-offset:3px;color:var(--deep);font:inherit;font-weight:700}
+
 .search-panel .filter{gap:4px 10px;flex-wrap:wrap}
 .search-panel .filter label{min-height:40px;gap:5px;white-space:nowrap}
 .two-prompt{font:650 17px/1.5 var(--serif);margin:0 0 18px}

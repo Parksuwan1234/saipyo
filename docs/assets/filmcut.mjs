@@ -1,3 +1,4 @@
+import {nextDate,keepsakeKey,keepNext,decodeKeepsake,nextView,keepLine} from './next-date.mjs'
 import {oneReport,lensHash,lensState} from './one-question.mjs'
 import {trialButton,trialView,watchLinks} from './question-view.mjs'
 import {boxOffice,filterKeys,pickUrl,sharedState,matchTitle} from './two-windows.mjs'
@@ -47,7 +48,51 @@ function dateCheck(){
  day=next
  if(state){say('오늘의 두 편이 바뀌었어요. 고른 영화는 그대로예요.');refreshShelf()}
 }
+let proposal,temporaryPick=null,dirty=false
+function keptValue(){
+ if(temporaryPick!==null)return temporaryPick
+ try{return localStorage.getItem(keepsakeKey)||''}catch{return ''}
+}
+function keptPair(){
+ return decodeKeepsake(box,keptValue(),state.off)
+}
+function keepDisplay(){
+ $('saved-pair').innerHTML=keepLine(box,keptPair(),temporaryPick!==null)
+}
+function discardPick(){
+ try{localStorage.removeItem(keepsakeKey);temporaryPick=null;return true}
+ catch{temporaryPick='';return false}
+}
+function planNext(k,wasSeen=false){
+ proposal=nextDate(box,{...state,k})
+ if(!proposal)return false
+ open('〈'+box.films.get(k).title+'〉 다음엔?',nextView(box,proposal,wasSeen,keptPair()))
+ return true
+}
+function rememberForTwo(k){
+ const result=keepNext(box,proposal,k,state.off,value=>localStorage.setItem(keepsakeKey,value))
+ if(!result){say('본 영화가 바뀌었어요. 다음 영화를 다시 골라 주세요.',true);close();return}
+ temporaryPick=result.saved?null:result.value
+ returnTo=null
+ close()
+ keepDisplay()
+ const button=$('saved-pair').querySelector('button')
+ if(button){
+  button.focus({preventScroll:true});button.scrollIntoView({block:'nearest'})
+ }
+ const note=result.saved?'다음에 여기서 입장권을 열면 돼요.':'저장 공간이 닫혀 이 창에서만 볼 수 있어요.'
+ say('〈'+box.films.get(k).title+'〉 한 편을 남겼어요. '+note)
+}
+function openNext(){
+ const pick=keptPair()
+ if(!pick){keepDisplay();say('남겨 둔 영화가 바뀌었어요. 다시 골라 주세요.');return}
+ cleanLocation()
+ nextDeal(pick,4);state.k=pick.k
+ paint('[data-act="invite"]')
+ if(selected===pick.k)ticket()
+}
 function refreshShelf(){
+ keepDisplay()
  nextNightButton(box)
  $('savedCount').textContent=String(state.off.length)
  const k=state.off[0]
@@ -150,8 +195,10 @@ function stamp(){
  state.off=undo?state.off.filter(k=>k!==key):[key,...state.off]
  state.incoming=false;state.k=null
  cleanLocation()
+ if(!undo&&decodeKeepsake(box,keptValue())?.k===key)discardPick()
  saveSeen()
  paint('[data-act="shift"]')
+ if(!undo&&locally&&planNext(key,true))return
  say((undo?'본 표시를 풀었어요. ':'후보에서 뺐어요. ')+box.films.get(key).title+(locally?'':' · 창을 닫으면 사라져요.'))
 }
 const privatePreview=()=>['localhost','127.0.0.1',''].includes(location.hostname)
@@ -325,13 +372,6 @@ function run(e){
   case 'mine':cleanLocation();state.incoming=false;paint();break
   case 'next':case 'daily':cleanLocation();showDaily(act==='daily');break
   case 'match':{const o=box.options(state.a,state.incoming?[]:state.off).find(x=>x.long>0);if(o)changeFilm('b',o.other);break}
-  case 'compare':{
-   const trigger=$('new-issue')
-   trigger.focus({preventScroll:true})
-   trigger.scrollIntoView({block:'center'})
-   trigger.click()
-   break
-  }
   case 'sources':{
    const proof=$('dataProofs')
    proof.focus({preventScroll:true});proof.scrollIntoView({block:'start'})
@@ -341,6 +381,16 @@ function run(e){
   case 'restore':state.off=state.off.filter(k=>k!==key);saveSeen();paint();showShelf();break
   case 'seen':stamp();break
   case 'shelf':showShelf();break
+  case 'preview':if(!planNext(selected))say('남은 영화가 없어요. 다른 두 편을 고르세요.');break
+  case 'pin':rememberForTwo(key);break
+  case 'reopen':openNext();break
+  case 'forget':{
+   const done=discardPick()
+   keepDisplay()
+   $('picks').querySelector('button')?.focus({preventScroll:true})
+   say(done?'다음 영화 한 편을 지웠어요. 본 영화는 그대로예요.':'이 창에서만 숨겼어요. 다음에 다시 보일 수 있어요.',!done)
+   break
+  }
   case 'invite':ticket();break
   case 'print':window.print();break
   case 'close':close();break
@@ -362,7 +412,22 @@ function launch(){
   window.addEventListener('hashchange',()=>{close();restoreRoute()})
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)dateCheck()})
   setInterval(dateCheck,60000)
-  window.addEventListener('storage',e=>{if(e.key===storename&&!dialog.open){state.off=localFilms();paint()}})
+  const sync=()=>{
+   dirty=false
+   state.off=localFilms();paint()
+  }
+  dialog.addEventListener('close',()=>{if(dirty&&!dialog.open)sync()})
+  window.addEventListener('storage',e=>{
+   if(e.key!==null&&e.key!==keepsakeKey&&e.key!==storename)return
+   if(e.key===null||e.key===keepsakeKey)temporaryPick=null
+   if(dialog.open){
+    dirty=true
+    if(proposal&&$('bodycut').querySelector('.encore')){
+     area.innerHTML='<p role="status">다른 창에서 목록을 바꿨어요. 창을 닫고 다시 골라 주세요.</p><button type="button" class="primary" data-act="close">돌아가기</button>'
+     $('subtitle').focus()
+    }
+   }else sync()
+  })
  }catch{
   clearTimeout(window.cutLag)
   notice.hidden=false;notice.textContent='영화 목록과 질문의 집계가 맞지 않아 조작을 멈췄어요. 새로고침하거나 아래에 인쇄된 예시를 읽어 주세요.'

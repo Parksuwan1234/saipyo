@@ -1,3 +1,4 @@
+import {nextDate,encoreButton} from './next-date.mjs'
 import {headline,trialButton,sampleLinks,watchLinks} from './question-view.mjs'
 import {esc,ref,ext} from './common.mjs'
 import {optionsForTwo} from './two-nights.mjs'
@@ -101,11 +102,13 @@ export function panel(box,s){
  <p>${src(box)} · ${box.edition.week.slice(0,4)}년 ${period(box,s.range)}<br>
  ${one?'질문 '+box.facts.checked+'개에서 두 편씩 확인했어요.':'각 영화와 같은 AI 답변에 나온 영화만 모았어요.'}</p></div>`
  const notSeen=row&&s.off.includes(row.k)
+ const nextPair=row&&!s.incoming?nextDate(box,{...s,k:row.k}):null
  const actions=!row?'':`<div class="lastcall">
  <section class="take"><p>${n===1?'오늘 볼 영화':'선택한 영화'} <b>${direct(box,row.k)}</b></p>${watchLinks(box.films.get(row.k).title)}</section>
- <div><button type="button" class="invite" data-act="invite">${ico('entry',20)} 입장권 만들기</button>
+ <div><button type="button" class="invite" data-act="invite">${ico('entry',20)} <span>입장권 만들기<small>친구에게 보내기 · 내 달력에 담기</small></span></button>
  <button type="button" class="mark-seen" data-act="seen">${ico(notSeen?'again':'tick',17)} ${notSeen?'본 표시 해제':'봤어요'}</button></div>
- <button type="button" class="see-data" data-act="sources">A와 ${directCount(box,s.a,row.k,s.range)}회 · B와 ${directCount(box,s.b,row.k,s.range)}회 함께 나온 근거 ${ico('next',14)}</button></div>`
+ <button type="button" class="see-data" data-act="sources">A와 ${directCount(box,s.a,row.k,s.range)}회 · B와 ${directCount(box,s.b,row.k,s.range)}회 함께 나온 근거 ${ico('next',14)}</button></div>
+ ${encoreButton(box,nextPair)}`
  const main=`<section class="projector ${one?'projecting':''}" id="desk" aria-labelledby="deskTitle">
  <div class="range-label"><b id="deskTitle">${night?'두 밤으로 잇기':one?'마지막 한 주':'네 주 전체'}</b>
  ${night?'<span class="tw-badge">4주 집계 · 첫날 + 둘째 날</span>':`<span class="steps" aria-label="4주 공통 ${z.long.length}편, 마지막 한 주 공통 ${z.short.length}편"><b class="long"><small>4주</small>${z.long.length}편</b> ${ico('arrow',19)} <b class="short"><small>1주</small>${z.short.length}편</b></span>`}</div>
@@ -114,7 +117,7 @@ export function panel(box,s){
  <div class="cut-refs"><b>GenRank 원문</b>
  ${direct(box,s.a,'A · '+box.films.get(s.a).title)} ${direct(box,s.b,'B · '+box.films.get(s.b).title)}
  ${row?direct(box,row.k,'선택 · '+box.films.get(row.k).title):''}<span>${period(box,s.range)}</span>
- <button type="button" data-act="compare" class="jump-issue" aria-controls="issue-note">새 자료 확인 ↓</button></div>${sampleLinks(box,s,row)}`
+ </div>${sampleLinks(box,s,row)}`
  return {main,facts:row?factsPanel(box,s,row):`<section class="evidence">${study(box)}</section>`,row,n,z}
 }
 function directCount(box,a,k,range){return (range===1?box.week:box.all).link(a,k).n}
@@ -127,7 +130,8 @@ export function buildFront(box,s){
  return `<div class="stage"><section class="pitch" aria-label="두 작품 선택">
  <div id="inbox" hidden></div>
  <h1>너 한 편, 나 한 편.<br> <em>같이 볼 건?</em></h1>
- <p class="two-prompt">A와 B를 눌러 각자 좋아하는 영화를 고르세요.</p>
+ <p class="two-prompt">A와 B를 눌러 각자 좋아하는 영화를 골라요.</p>
+ <div id="saved-pair"></div>
  <div id="tw-return"></div>
  <div id="picks" tabindex="-1">${selectors(box,s)}</div>
  <button type="button" class="table-entry" data-act="table" aria-haspopup="dialog">
@@ -138,21 +142,21 @@ export function buildFront(box,s){
  <p id="return"></p><p class="msg" id="announce" role="status"></p>
  ${two.lead}
  </section>
- <div class="right" id="right">${main}</div></div>
+ <div class="right"><div id="right">${main}</div>
+ <section class="follow-up" aria-labelledby="return-heading">
+ <h3 id="return-heading">같은 두 편, 새 집계에선?</h3>
+ <button type="button" id="new-issue" aria-controls="issue-note">새 자료 확인</button>
+ <div id="issue-note" role="status" aria-live="polite" aria-atomic="true"></div>
+ </section></div></div>
  ${two.story}
  <div id="tryLens">${trialButton(box,s)}</div>
  ${headline(box)}
  <div class="below"><div id="dataProofs">${facts}</div>
  <aside><h2>다음 영화는요?</h2><p>‘어디서 볼까?’는 JustWatch의 국내 검색으로, 상영시간표는 네이버 검색으로 이어져요. 두 곳에 선택한 영화 제목만 전달해요. 동명 작품과 실제 시청 가능 여부는 검색 결과에서 확인하세요.</p><p>‘봤어요’를 누르면 다음에 같은 영화가 후보에 나와도 이 브라우저에선 건너뛰어요. 지난 영화 한 편을 A로 이어갈 수도 있어요.</p>
+ <p>남은 후보가 있다면 ‘다음 영화 고르기’를 눌러 보세요. 지금 고른 영화와 같은 답변에 자주 나오는 쪽과 드물게 나오는 쪽을 비교해요. ‘이 영화 남기기’로 한 편을 남겨 두면 다음에 첫 화면에서 바로 입장권을 만들 수 있어요. 링크에 본 영화 목록은 넣지 않아요.</p>
  <p>‘오늘의 두 편’은 한국 시각 자정에 바뀌어요. 영화 고르기가 끝나면 입장권을 보내거나 달력에 담아 보세요.</p>
  <a href="../#duet-study">두 장으로 푸는 반쪽 티켓 ${ico('arrow',16)}</a><a href="../program/">영화와 질문 원문 찾기 ${ico('arrow',16)}</a>
- <section class="follow-up" aria-labelledby="return-heading">
- <h3 id="return-heading">다음 주에도 두 영화가 이어질까?</h3>
- <p>같은 입장권을 다시 열고 두 시기의 4주치를 비교해 보세요. 새 자료가 나와도 받은 표는 그대로예요.</p>
- <button type="button" id="new-issue" aria-controls="issue-note">발행본 비교하기</button>
- <div id="issue-note" role="status" aria-live="polite" aria-atomic="true"></div>
- <div class="help-note"><b>확인이 늦어지거나 실패하면</b>
- <p>1.4초가 지나면 기다리는 동안 원래 표를 쓸 수 있다고 알려 드려요. 10초가 지나면 확인을 멈춰요. 응답이 비거나 오류가 나도 전에 고른 영화는 그대로예요. 연결이 돌아오면 ‘다시 시도’를 눌러 주세요.</p></div>
- </section>
+ <div class="help-note"><b>입장권은 그대로 함께 열 수 있어요</b>
+ <p>‘새 자료 확인’은 사이표에 새 집계가 반영됐을 때 두 시기의 4주치를 비교해요. GenRank.com의 최신 지수는 먼저 바뀔 수 있어요. 확인이 길어지면 1.4초 뒤에 알려 드리고 10초 뒤에 확인을 멈춰요. 자료가 비었거나 오류가 나도 전에 고른 영화는 그대로예요. 연결이 돌아오면 ‘다시 시도’를 눌러 주세요.</p></div>
  </aside></div>`
 }

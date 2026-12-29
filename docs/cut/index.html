@@ -12,7 +12,8 @@
  <header class="mast"><a class="logo" href="../"><img alt="" width="35" height="30" src="../assets/mark.svg">사이표</a><nav><button disabled data-wait type="button" class="small-btn" data-act="shelf"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M6 3h12v18l-6-4-6 4z"/></svg> 본 영화 <span id="savedCount">0</span></button><a href="../">모임 상영표 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M8 5l7 7-7 7"/></svg></a></nav></header><div class="stage"><section class="pitch" aria-label="두 작품 선택">
  <div id="inbox" hidden></div>
  <h1>너 한 편, 나 한 편.<br> <em>같이 볼 건?</em></h1>
- <p class="two-prompt">A와 B를 눌러 각자 좋아하는 영화를 고르세요.</p>
+ <p class="two-prompt">A와 B를 눌러 각자 좋아하는 영화를 골라요.</p>
+ <div id="saved-pair"></div>
  <div id="tw-return"></div>
  <div id="picks" tabindex="-1"><button disabled data-wait type="button" data-act="pick" data-side="a" class="choice a" aria-haspopup="dialog" aria-label="A 영화 바꾸기, 현재 7번방의 선물"><b>A</b><strong>7번방의 선물</strong><span>변경 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M8 5l7 7-7 7"/></svg></span></button><button disabled data-wait type="button" data-act="pick" data-side="b" class="choice b" aria-haspopup="dialog" aria-label="B 영화 바꾸기, 현재 곤지암"><b>B</b><strong>곤지암</strong><span>변경 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M8 5l7 7-7 7"/></svg></span></button></div>
  <button disabled data-wait type="button" class="table-entry" data-act="table" aria-haspopup="dialog">
@@ -23,7 +24,7 @@
  <p id="return"></p><p class="msg" id="announce" role="status"></p>
  <a href="#two/2026-12-20/26198032/0" class="two-tease" aria-haspopup="dialog"><span><b>12가지 모두에 나오는 한 편은?</b> 매트릭스 × 무간도</span><strong>두 밤 보기 ↗</strong></a>
  </section>
- <div class="right" id="right"><section class="projector " id="desk" aria-labelledby="deskTitle">
+ <div class="right"><div id="right"><section class="projector " id="desk" aria-labelledby="deskTitle">
  <div class="range-label"><b id="deskTitle">네 주 전체</b>
  <span class="steps" aria-label="4주 공통 9편, 마지막 한 주 공통 1편"><b class="long"><small>4주</small>9편</b> <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 12h16M13 5l7 7-7 7"/></svg> <b class="short"><small>1주</small>1편</b></span></div>
  <div class="film"><div class="gates" aria-hidden="true"></div><div id="candidates"><div class="pickline"><b>눌러서 한 편 고르기</b><span>9편</span></div><div class="phone-pick"><small>공통 9편 중 선택</small><b><a class="" href="https://www.genrank.com/ko-kr/e/%ED%8C%8C%EB%AC%98" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">파묘</a></b><button disabled data-wait type="button" aria-controls="cut-choices" aria-expanded="false" data-act="unfold">후보 9편 펼치기</button></div>
@@ -34,13 +35,21 @@
  <p><a class="" href="https://www.genrank.com/ko-kr/c/content-film" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">출처 GenRank.com</a> · 2026년 11월 29일~12월 20일 시작 4주<br>
  각 영화와 같은 AI 답변에 나온 영화만 모았어요.</p></div></section><div class="lastcall">
  <section class="take"><p>선택한 영화 <b><a class="" href="https://www.genrank.com/ko-kr/e/%ED%8C%8C%EB%AC%98" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">파묘</a></b></p><nav class="watch-path" aria-label="파묘 시청처 찾기"><a class="where" href="https://www.justwatch.com/kr/검색?q=%ED%8C%8C%EB%AC%98" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">어디서 볼까? ↗</a><a class="" href="https://search.naver.com/search.naver?query=%ED%8C%8C%EB%AC%98%20%EC%98%81%ED%99%94%20%EC%83%81%EC%98%81%EC%8B%9C%EA%B0%84%ED%91%9C" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">상영시간표 검색 ↗</a></nav></section>
- <div><button disabled data-wait type="button" class="invite" data-act="invite"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4ZM15 8v2m0 4v2"/></svg> 입장권 만들기</button>
+ <div><button disabled data-wait type="button" class="invite" data-act="invite"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4ZM15 8v2m0 4v2"/></svg> <span>입장권 만들기<small>친구에게 보내기 · 내 달력에 담기</small></span></button>
  <button disabled data-wait type="button" class="mark-seen" data-act="seen"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 12l5 5L20 6"/></svg> 봤어요</button></div>
  <button disabled data-wait type="button" class="see-data" data-act="sources">A와 14회 · B와 15회 함께 나온 근거 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M8 5l7 7-7 7"/></svg></button></div>
+ <button disabled data-wait type="button" class="next-pair" data-act="preview" aria-haspopup="dialog">
+ <span><b>〈파묘〉 다음엔?</b><small>두 사람의 선택은 그대로</small></span>
+ <strong>다음 영화 고르기 →</strong></button>
  <div class="cut-refs"><b>GenRank 원문</b>
  <a class="" href="https://www.genrank.com/ko-kr/e/7%EB%B2%88%EB%B0%A9%EC%9D%98-%EC%84%A0%EB%AC%BC" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">A · 7번방의 선물</a> <a class="" href="https://www.genrank.com/ko-kr/e/%EA%B3%A4%EC%A7%80%EC%95%94-2018%EB%85%84-%EC%98%81%ED%99%94" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">B · 곤지암</a>
  <a class="" href="https://www.genrank.com/ko-kr/e/%ED%8C%8C%EB%AC%98" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">선택 · 파묘</a><span>11월 29일~12월 20일 시작 4주</span>
- <button disabled data-wait type="button" data-act="compare" class="jump-issue" aria-controls="issue-note">새 자료 확인 ↓</button></div><div class="direct-prompts"><small><a class="" href="https://www.genrank.com/ko-kr/c/content-film" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">출처 GenRank.com</a> · 2026-12-20 시작 1주 · 연결별 질문 예시</small><span><b>A</b><a class="" href="https://www.genrank.com/ko-kr/q/film-korean-best-general" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">천만 관객 넘은 한국 영화 뭐 있어? · 3회 ↗</a></span><span><b>B</b><a class="" href="https://www.genrank.com/ko-kr/q/film-korean-best-general-4" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">무서운 한국 공포 영화 추천해 줘 · 2회 ↗</a></span></div></div></div>
+ </div><div class="direct-prompts"><small><a class="" href="https://www.genrank.com/ko-kr/c/content-film" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">출처 GenRank.com</a> · 2026-12-20 시작 1주 · 연결별 질문 예시</small><span><b>A</b><a class="" href="https://www.genrank.com/ko-kr/q/film-korean-best-general" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">천만 관객 넘은 한국 영화 뭐 있어? · 3회 ↗</a></span><span><b>B</b><a class="" href="https://www.genrank.com/ko-kr/q/film-korean-best-general-4" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">무서운 한국 공포 영화 추천해 줘 · 2회 ↗</a></span></div></div>
+ <section class="follow-up" aria-labelledby="return-heading">
+ <h3 id="return-heading">같은 두 편, 새 집계에선?</h3>
+ <button disabled data-wait type="button" id="new-issue" aria-controls="issue-note">새 자료 확인</button>
+ <div id="issue-note" role="status" aria-live="polite" aria-atomic="true"></div>
+ </section></div></div>
  <section class="two-study" aria-labelledby="two-title"><div class="two-tale">
  <small><a class="" href="https://www.genrank.com/ko-kr/c/content-film" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">GenRank.com 원문</a> · 2026-11-29부터 4주 (2026-12-20 주 포함)</small>
  <h2 id="two-title">12가지나 있는데,<br>한 편을 빼면 끝.</h2><p>한 사람은 <a class="" href="https://www.genrank.com/ko-kr/e/the-matrix" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">매트릭스</a>, 다른 사람은 <a class="" href="https://www.genrank.com/ko-kr/e/%EB%AC%B4%EA%B0%84%EB%8F%84" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">무간도</a>. 공통 후보는 없지만 두 편씩 잇는 길은 12가지예요. 매번 등장하는 영화는 <a class="" href="https://www.genrank.com/ko-kr/e/%ED%99%94%EC%96%91%EC%97%B0%ED%99%94" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">화양연화</a>입니다. 아래 표에서 직접 빼 보세요.</p>
@@ -88,16 +97,11 @@
  <p>마지막 줄에 있는 173가지 조합으로 하루에 한 번씩 다른 표를 냅니다. 이 표는 한국 시각 자정에 바뀝니다. 개인이 고른 조합은 표의 주소를 복사해 다시 열 수 있습니다.</p>
  </article></details></section></div>
  <aside><h2>다음 영화는요?</h2><p>‘어디서 볼까?’는 JustWatch의 국내 검색으로, 상영시간표는 네이버 검색으로 이어져요. 두 곳에 선택한 영화 제목만 전달해요. 동명 작품과 실제 시청 가능 여부는 검색 결과에서 확인하세요.</p><p>‘봤어요’를 누르면 다음에 같은 영화가 후보에 나와도 이 브라우저에선 건너뛰어요. 지난 영화 한 편을 A로 이어갈 수도 있어요.</p>
+ <p>남은 후보가 있다면 ‘다음 영화 고르기’를 눌러 보세요. 지금 고른 영화와 같은 답변에 자주 나오는 쪽과 드물게 나오는 쪽을 비교해요. ‘이 영화 남기기’로 한 편을 남겨 두면 다음에 첫 화면에서 바로 입장권을 만들 수 있어요. 링크에 본 영화 목록은 넣지 않아요.</p>
  <p>‘오늘의 두 편’은 한국 시각 자정에 바뀌어요. 영화 고르기가 끝나면 입장권을 보내거나 달력에 담아 보세요.</p>
  <a href="../#duet-study">두 장으로 푸는 반쪽 티켓 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a><a href="../program/">영화와 질문 원문 찾기 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
- <section class="follow-up" aria-labelledby="return-heading">
- <h3 id="return-heading">다음 주에도 두 영화가 이어질까?</h3>
- <p>같은 입장권을 다시 열고 두 시기의 4주치를 비교해 보세요. 새 자료가 나와도 받은 표는 그대로예요.</p>
- <button disabled data-wait type="button" id="new-issue" aria-controls="issue-note">발행본 비교하기</button>
- <div id="issue-note" role="status" aria-live="polite" aria-atomic="true"></div>
- <div class="help-note"><b>확인이 늦어지거나 실패하면</b>
- <p>1.4초가 지나면 기다리는 동안 원래 표를 쓸 수 있다고 알려 드려요. 10초가 지나면 확인을 멈춰요. 응답이 비거나 오류가 나도 전에 고른 영화는 그대로예요. 연결이 돌아오면 ‘다시 시도’를 눌러 주세요.</p></div>
- </section>
+ <div class="help-note"><b>입장권은 그대로 함께 열 수 있어요</b>
+ <p>‘새 자료 확인’은 사이표에 새 집계가 반영됐을 때 두 시기의 4주치를 비교해요. GenRank.com의 최신 지수는 먼저 바뀔 수 있어요. 확인이 길어지면 1.4초 뒤에 알려 드리고 10초 뒤에 확인을 멈춰요. 자료가 비었거나 오류가 나도 전에 고른 영화는 그대로예요. 연결이 돌아오면 ‘다시 시도’를 눌러 주세요.</p></div>
  </aside></div>
  <footer><span>사이표 · 영화를 고르는 두 사람</span><a href="../credits/">제작과 출처</a><a href="../#data">자료가 열리지 않을 때</a></footer>
  </main>
