@@ -1,3 +1,5 @@
+import {programme,questionHash,readQuestion,questionView,teaser} from './double-bill.mjs'
+import {scarceChoice,singleDoors} from './rare-pair.mjs'
 import {nextDate,keepsakeKey,keepNext,decodeKeepsake,nextView,keepLine} from './next-date.mjs'
 import {oneReport,lensHash,lensState} from './one-question.mjs'
 import {trialButton,trialView,watchLinks} from './question-view.mjs'
@@ -99,9 +101,14 @@ function refreshShelf(){
  $('return').innerHTML=(k?`<button data-act="continue" data-key="${k}">지난번 〈${label(k)}〉에서 이어가기 ${ico('arrow',15)}</button>`:'')+
    (!locally?' 이 창에만 저장돼요.':'')
 }
-function paint(focus=''){
+// A reversible comparison lasts for one choice. It never travels in a ticket.
+let pairedWith=null
+function paint(focus='',comparisonFrom=null){
+ pairedWith=comparisonFrom
+ const prompt=$('one-question')
+ if(prompt){const mark=teaser(box,state);if(prompt.dataset.film!==mark){prompt.innerHTML=mark;prompt.dataset.film=mark}}
  $('picks').innerHTML=selectors(box,state)
- const {main,facts,row,n}=panel(box,state)
+ const {main,facts,row,n}=panel(box,{...state,comparisonFrom})
  $('right').innerHTML=main;$('dataProofs').innerHTML=facts
  if($('tryLens'))$('tryLens').innerHTML=trialButton(box,state)
  selected=row?.k||null
@@ -282,7 +289,66 @@ async function saveExperiment(){
   input.value=url.href;field.replaceChildren('아래 주소를 직접 복사하세요.',input);input.select()
  }
 }
+let activeCard=null,answered=null
+function showCard(card,pick=null){
+ if(!card)return
+ const content=questionView(box,card,pick)
+ if(!content)return
+ activeCard=card;answered=pick
+ open(content.heading,content.body)
+}
+function revealPair(){
+ paint('#picks')
+ // On a long page, the sticky left column can already be in sight
+ // with the actual result far above it. Align to the start of the row.
+ const top=document.querySelector('.stage').getBoundingClientRect().top
+ if(top<0)window.scrollTo({top:Math.max(0,window.scrollY+top-4),behavior:'instant'})
+}
+function chooseAnswer(k){
+ if(!activeCard||!answered||!activeCard.sides.some(x=>x.k===k))return
+ const next=activeCard
+ const eligible=box.resolve(next.a,next.b,localFilms()).visibleLong
+ if(!eligible.some(x=>x.k===k)||state.off.includes(k)){
+  $('fq-note').textContent='본 영화에 있어요. 다른 작품을 고르거나 창을 닫고 본 영화에서 표시를 해제하세요.'
+  return
+ }
+ close();cleanLocation();nextDeal(next,4);state.k=k
+ revealPair()
+ $('cut-status').textContent=box.films.get(k).title+' 선택. 입장권을 만들거나 영화를 바꿀 수 있어요.'
+}
+async function copyCard(){
+ const note=$('fq-note'),value=questionHash(box,activeCard)
+ if(!value||!note)return
+ const url=new URL(location.href)
+ url.search=''
+ url.hash=value
+ try{
+  await navigator.clipboard.writeText(url.href)
+  note.textContent=privatePreview()?'이 기기에서만 열리는 문제 주소를 복사했어요.':'내가 고른 답은 담지 않고 문제 주소만 복사했어요.'
+ }catch{
+  if(!note.isConnected)return
+  const input=document.createElement('input')
+  input.value=url.href;input.readOnly=true
+  input.setAttribute('aria-label','같은 영화 문제 주소')
+  note.replaceChildren('문제 주소를 직접 복사하세요.',input)
+  input.select()
+ }
+}
+dialog.addEventListener('close',()=>{
+ if(!dialog.open&&activeCard){
+  activeCard=null;answered=null
+  if(location.hash.startsWith('#film/'))cleanLocation()
+ }
+})
+
 function restoreRoute(){
+ if(location.hash.startsWith('#film/')){
+  const challenge=readQuestion(box,location.hash)
+  nextDeal({a:'f02',b:'f07'});paint()
+  if(challenge)showCard(challenge)
+  else say('자료 주가 다르거나 이 문제를 열 수 없어요. 화면의 맞혀 보기를 눌러 새 문제를 열어 주세요.',true)
+  return
+ }
  const pair=readNights(box,location.hash)
  if(pair){
   nextDeal(pair,4);paint()
@@ -308,6 +374,13 @@ function run(e){
  if(!el||!box)return
  const {act,side,key}=el.dataset
  switch(act){
+  case 'ask-film':showCard(programme(box).byId.get(key));break
+  case 'guess-film':
+   if(activeCard&&!answered&&activeCard.sides.some(x=>x.k===key))showCard(activeCard,key)
+   break
+  case 'more-film':if(activeCard)showCard(programme(box).after(activeCard));break
+  case 'watch-film':chooseAnswer(key);break
+  case 'copy-film':copyCard();break
   case 'lens':experiment(oneReport(box).find(state.a,state.b));break
   case 'survivors':experiment(oneReport(box).stable[0]);break
   case 'lens-switch':{
@@ -361,6 +434,24 @@ function run(e){
    el.textContent=expanded?'후보 '+list.childElementCount+'편 펼치기':'목록 접기'
    break
   }
+  case 'rare':{
+   const liveChoice=scarceChoice(box,{...state,k:selected,comparisonFrom:pairedWith})
+   if(!liveChoice?.target||key!==liveChoice.target.k)break
+   state.k=key;cleanLocation()
+   paint('[data-act="rare"]',liveChoice.returning?null:selected)
+   if(!document.querySelector('[data-act="rare"]'))$('right').querySelector('[data-act="invite"]')?.focus({preventScroll:true})
+   $('cut-status').textContent=box.films.get(key).title+' 선택. 전체 '+liveChoice.total+'쌍 중 '+liveChoice.target.pairs+'쌍의 공통 후보.'
+   if($('desk').getBoundingClientRect().top<0)$('desk').scrollIntoView({block:'start'})
+   break
+  }
+  case 'rare-pair':{
+   const found=singleDoors(box,state.range).find(x=>x.k===key)
+   if(!found||state.incoming||state.off.includes(key))break
+   cleanLocation();nextDeal(found,state.range);state.k=found.k
+   revealPair()
+   $('cut-status').textContent=box.films.get(found.a).title+'와 '+box.films.get(found.b).title+' 선택. 이 조합에서만 나오는 영화 '+box.films.get(found.k).title
+   break
+  }
   case 'movie':{
    const mobile=window.matchMedia('(max-width:750px)').matches
    state.k=key;cleanLocation()
@@ -372,6 +463,14 @@ function run(e){
   case 'mine':cleanLocation();state.incoming=false;paint();break
   case 'next':case 'daily':cleanLocation();showDaily(act==='daily');break
   case 'match':{const o=box.options(state.a,state.incoming?[]:state.off).find(x=>x.long>0);if(o)changeFilm('b',o.other);break}
+  case 'distribution':case 'back-from-proof':{
+   const forward=act==='distribution'
+   const target=forward?$('rare-proof'):$('right').querySelector('[data-act="distribution"]')
+   if(!target)break
+   target.focus({preventScroll:true})
+   ;(forward?target:$('desk')).scrollIntoView({block:'start'})
+   break
+  }
   case 'sources':{
    const proof=$('dataProofs')
    proof.focus({preventScroll:true});proof.scrollIntoView({block:'start'})

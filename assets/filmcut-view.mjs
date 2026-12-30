@@ -1,3 +1,5 @@
+import {teaser} from './double-bill.mjs'
+import {comparison,scarcityEvidence} from './rare-pair.mjs'
 import {nextDate,encoreButton} from './next-date.mjs'
 import {headline,trialButton,sampleLinks,watchLinks} from './question-view.mjs'
 import {esc,ref,ext} from './common.mjs'
@@ -54,6 +56,7 @@ export function factsPanel(box,s,r){
  return `<section class="evidence"><h2>이 영화가 남은 이유</h2>
  <p>${src(box)} · ${period(box,s.range)} · 한국 전국</p><ol>${proofRow(box,s.a,r.k,s.range,'A')}${proofRow(box,s.b,r.k,s.range,'B')}</ol>
  <p>A와의 동시 언급, B와의 동시 언급을 따로 셌어요. 세 편이 한 답변에 나왔다는 뜻은 아니에요.</p>
+ ${scarcityEvidence(box,{...s,k:r.k},period(box,s.range))}
  <details><summary>전체 ${t.pairs.toLocaleString('ko-KR')}가지 조합에서 확인한 것</summary>${study(box)}</details></section>`
 }
 export function indexOfPair(box,start) {
@@ -95,12 +98,19 @@ export function ticketFace(box,s){
 }
 export function panel(box,s){
  const {row,n,z,inside,night}=ticketFace(box,s),one=s.range===1
- const next=one?'4주 전체로 돌아가기':z.visibleShort.length?'마지막 한 주만 비추기':'남은 한 주 보기 · 0편'
+ const band=row?comparison(box,{...s,k:row.k}):''
+ const next=one?'4주 전체로 돌아가기':z.visibleShort.length?'마지막 한 주만 비추기':'마지막 한 주 보기'
+ const windowOption=(value,label,count)=>{
+  const active=s.range===value
+  const content=label+' <b>'+count+'편</b>'
+  return active?`<span aria-current="true">${content}</span>`:`<button type="button" data-act="shift" aria-controls="candidates" aria-label="${next} · ${count}편">${content}</button>`
+ }
+ const periods=band?`<div role="group" class="choose-window" aria-label="4주 공통 ${z.long.length}편, 마지막 한 주 공통 ${z.short.length}편">${windowOption(4,'4주',z.visibleLong.length)}${windowOption(1,'1주',z.visibleShort.length)}</div>`:''
  const operator=night?`<div class="stripbutton tw-strip-action"><button class="shift" type="button" data-nights="open" aria-haspopup="dialog">두 밤 상영표 만들기 ${ico('entry',20)}</button><p>두 영화의 순서와 날짜를 고를 수 있어요.</p></div>`:`<div class="stripbutton">
- ${!one&&z.visibleLong.length===0?'<button type="button" class="shift" data-act="next">다음 두 편 뽑기 '+ico('swap',19)+'</button>':`<button type="button" data-act="shift" class="shift ${one?'shift-back':''}" aria-controls="candidates">
- <i aria-hidden="true" class="lever"><i></i></i><b>${next}</b>${ico(one?'again':'arrow',19)}</button>`}
+ ${band||(!one&&z.visibleLong.length===0?'<button type="button" class="shift" data-act="next">다음 두 편 뽑기 '+ico('swap',19)+'</button>':`<button type="button" data-act="shift" class="shift ${one?'shift-back':''}" aria-controls="candidates">
+ <i aria-hidden="true" class="lever"><i></i></i><b>${next}</b>${ico(one?'again':'arrow',19)}</button>`)}
  <p>${src(box)} · ${box.edition.week.slice(0,4)}년 ${period(box,s.range)}<br>
- ${one?'질문 '+box.facts.checked+'개에서 두 편씩 확인했어요.':'각 영화와 같은 AI 답변에 나온 영화만 모았어요.'}</p></div>`
+ ${one?'질문 '+box.facts.checked+'개에서 두 편씩 확인했어요.':'A와 B 각각과 같은 AI 답변에 나온 후보예요.'}</p></div>`
  const notSeen=row&&s.off.includes(row.k)
  const nextPair=row&&!s.incoming?nextDate(box,{...s,k:row.k}):null
  const actions=!row?'':`<div class="lastcall">
@@ -110,11 +120,11 @@ export function panel(box,s){
  <button type="button" class="see-data" data-act="sources">A와 ${directCount(box,s.a,row.k,s.range)}회 · B와 ${directCount(box,s.b,row.k,s.range)}회 함께 나온 근거 ${ico('next',14)}</button></div>
  ${encoreButton(box,nextPair)}`
  const main=`<section class="projector ${one?'projecting':''}" id="desk" aria-labelledby="deskTitle">
- <div class="range-label"><b id="deskTitle">${night?'두 밤으로 잇기':one?'마지막 한 주':'네 주 전체'}</b>
- ${night?'<span class="tw-badge">4주 집계 · 첫날 + 둘째 날</span>':`<span class="steps" aria-label="4주 공통 ${z.long.length}편, 마지막 한 주 공통 ${z.short.length}편"><b class="long"><small>4주</small>${z.long.length}편</b> ${ico('arrow',19)} <b class="short"><small>1주</small>${z.short.length}편</b></span>`}</div>
+ <div class="range-label${band?' roll-control':''}"><b id="deskTitle">${night?'두 밤으로 잇기':one?'마지막 한 주':'네 주 전체'}</b>
+ ${night?'<span class="tw-badge">4주 집계 · 첫날 + 둘째 날</span>':periods||`<span class="steps" aria-label="4주 공통 ${z.long.length}편, 마지막 한 주 공통 ${z.short.length}편"><b class="long"><small>4주</small>${z.long.length}편</b> ${ico('arrow',19)} <b class="short"><small>1주</small>${z.short.length}편</b></span>`}</div>
  <div class="film"><div class="gates" aria-hidden="true"></div><div id="candidates">${inside}</div><div class="gates" aria-hidden="true"></div></div>
  ${operator}</section>${actions}
- <div class="cut-refs"><b>GenRank 원문</b>
+ <div class="cut-refs"><b>GenRank 원문 · 영화별</b>
  ${direct(box,s.a,'A · '+box.films.get(s.a).title)} ${direct(box,s.b,'B · '+box.films.get(s.b).title)}
  ${row?direct(box,row.k,'선택 · '+box.films.get(row.k).title):''}<span>${period(box,s.range)}</span>
  </div>${sampleLinks(box,s,row)}`
@@ -130,7 +140,7 @@ export function buildFront(box,s){
  return `<div class="stage"><section class="pitch" aria-label="두 작품 선택">
  <div id="inbox" hidden></div>
  <h1>너 한 편, 나 한 편.<br> <em>같이 볼 건?</em></h1>
- <p class="two-prompt">A와 B를 눌러 각자 좋아하는 영화를 골라요.</p>
+ <div id="one-question">${teaser(box,s)}</div>
  <div id="saved-pair"></div>
  <div id="tw-return"></div>
  <div id="picks" tabindex="-1">${selectors(box,s)}</div>
@@ -154,6 +164,7 @@ export function buildFront(box,s){
  <div class="below"><div id="dataProofs">${facts}</div>
  <aside><h2>다음 영화는요?</h2><p>‘어디서 볼까?’는 JustWatch의 국내 검색으로, 상영시간표는 네이버 검색으로 이어져요. 두 곳에 선택한 영화 제목만 전달해요. 동명 작품과 실제 시청 가능 여부는 검색 결과에서 확인하세요.</p><p>‘봤어요’를 누르면 다음에 같은 영화가 후보에 나와도 이 브라우저에선 건너뛰어요. 지난 영화 한 편을 A로 이어갈 수도 있어요.</p>
  <p>남은 후보가 있다면 ‘다음 영화 고르기’를 눌러 보세요. 지금 고른 영화와 같은 답변에 자주 나오는 쪽과 드물게 나오는 쪽을 비교해요. ‘이 영화 남기기’로 한 편을 남겨 두면 다음에 첫 화면에서 바로 입장권을 만들 수 있어요. 링크에 본 영화 목록은 넣지 않아요.</p>
+ <p>‘맞혀 보기’에서 같은 문제를 친구에게 보낼 수 있어요. 비교하는 값은 네 주에 집계된 목록의 조합 수예요. 영화의 인기도나 취향을 뜻하지 않아요.</p>
  <p>‘오늘의 두 편’은 한국 시각 자정에 바뀌어요. 영화 고르기가 끝나면 입장권을 보내거나 달력에 담아 보세요.</p>
  <a href="../#duet-study">두 장으로 푸는 반쪽 티켓 ${ico('arrow',16)}</a><a href="../program/">영화와 질문 원문 찾기 ${ico('arrow',16)}</a>
  <div class="help-note"><b>입장권은 그대로 함께 열 수 있어요</b>
